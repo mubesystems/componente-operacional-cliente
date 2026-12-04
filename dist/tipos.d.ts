@@ -310,7 +310,34 @@ export interface ConversaMube {
         excerto: string;
         apagada: boolean;
     } | null;
+    /**
+     * v0.9.0 (tickets das conversas): quem pede pode criar tickets a partir das
+     * mensagens desta conversa (a Mube deu-lhe a permissão no grupo). Só vem da
+     * plataforma, nunca da cópia (é de quem pede).
+     */
+    pode_criar_tickets?: boolean;
+    /** v0.9.0: quem do grupo tem a permissão (ids do software). Só a quem a pode dar aos outros. */
+    permissoes?: {
+        id: string;
+        dada_por: string | null;
+        dada_em: string;
+    }[];
 }
+/** v0.9.0: o ticket a que uma mensagem está ligada, com o estado atual. */
+export interface TicketDaMensagemMube {
+    numero: number;
+    /** Ex.: «INF-26». */
+    codigo: string;
+    titulo: string;
+    /** relato · triagem · contencao · correcao · em_validacao · aguardando_aceite · concluida · descartada */
+    estado: Estado | string;
+    /** O rótulo a mostrar: «Correção», «Concluída»… e «Encerrado» no descarte. */
+    estado_rotulo: string;
+    /** Esta mensagem criou o ticket (não se desliga). */
+    origem: boolean;
+}
+/** O impacto de um problema, ao criar o ticket. */
+export type ImpactoMube = "impede" | "contorno" | "incomoda" | "cosmetico";
 export interface MensagemMube {
     id: string;
     conversa_id: string;
@@ -331,12 +358,15 @@ export interface MensagemMube {
         emoji: string;
         total: number;
     }[];
+    /** v0.9.0: o ticket criado a partir desta mensagem (ou a que foi acrescentada); null sem ticket. */
+    ticket?: TicketDaMensagemMube | null;
 }
 /** Um membro da Mube do projeto, para o fim da lista da equipa no chat do software. */
 export type MembroDaMube = PessoaNaConversa;
 /** O evento de webhook `mensagem` (D6). */
 export interface EventoDeMensagem {
-    acao: "nova" | "editada" | "apagada";
+    /** `ticket` (v0.9.0): a mensagem foi ligada/desligada ou o estado do ticket mudou. */
+    acao: "nova" | "editada" | "apagada" | "ticket";
     conversa: ConversaMube;
     mensagem: MensagemMube;
 }

@@ -157,7 +157,8 @@ export function criarRotasMube(config) {
             return null;
         tentadaEm = agora;
         ativacao = (async () => {
-            await plataforma("PUT", "/capacidades", { versao: VERSAO, conversas: Boolean(config.conversas) });
+            // v0.9.0: com as conversas vêm os tickets a partir das mensagens (o software desenha o botão e o chip; GUIA §3.8).
+            await plataforma("PUT", "/capacidades", { versao: VERSAO, conversas: Boolean(config.conversas), tickets_das_conversas: Boolean(config.conversas) });
             if (config.conversas)
                 await enviarEquipa();
             declaradaEm = Date.now();
@@ -318,6 +319,43 @@ export function criarRotasMube(config) {
             });
             await avisarSoftware(id, await copia.participantesDe(id).catch(() => [quem.id]));
             return json({ ok: true });
+        }
+        // ─── v0.9.0: tickets a partir das mensagens (sempre em nome da pessoa da sessão) ───
+        if (partes[2] === "mensagens" && partes.length === 5 && ID.test(partes[3]) && partes[4] === "ticket" && ["POST", "PUT", "DELETE"].includes(metodo)) {
+            const pedido = metodo === "DELETE" ? {} : await doPedido();
+            const extra = metodo === "POST" ? { impacto: pedido.impacto } : metodo === "PUT" ? { numero: pedido.numero } : {};
+            try {
+                const r = await plataforma(metodo, `/conversas/${id}/mensagens/${partes[3]}/ticket`, { utilizador, ...extra });
+                await avisarSoftware(id, await copia.participantesDe(id).catch(() => [quem.id]));
+                return json(r, metodo === "POST" ? 201 : 200);
+            }
+            catch (e) {
+                if (indisponivel(e))
+                    throw new Falha(502, "plataforma_indisponivel", "Não foi possível: a Mube não respondeu. Tente de novo daqui a pouco.");
+                throw e;
+            }
+        }
+        if (partes[2] === "tickets" && partes.length === 3 && metodo === "GET") {
+            try {
+                return json(await plataforma("GET", `/conversas/${id}/tickets?${quemNoUrl}`));
+            }
+            catch (e) {
+                if (indisponivel(e))
+                    throw new Falha(502, "plataforma_indisponivel", "A Mube não respondeu. Tente de novo daqui a pouco.");
+                throw e;
+            }
+        }
+        if (partes[2] === "permissoes" && partes.length === 3 && metodo === "PUT") {
+            const pedido = await doPedido();
+            try {
+                await plataforma("PUT", `/conversas/${id}/permissoes`, { utilizador, alvo: pedido.alvo, criar_tickets: pedido.criar_tickets });
+                return json({ ok: true });
+            }
+            catch (e) {
+                if (indisponivel(e))
+                    throw new Falha(502, "plataforma_indisponivel", "Não foi possível: a Mube não respondeu. Tente de novo daqui a pouco.");
+                throw e;
+            }
         }
         if (partes[2] === "lidas" && partes.length === 3 && metodo === "POST") {
             const { ate } = await doPedido();

@@ -1,4 +1,4 @@
-import type { ConversaMube, Ficheiro, MensagemMube } from "../tipos.js";
+import type { ConversaMube, Ficheiro, ImpactoMube, MensagemMube } from "../tipos.js";
 /**
  * Para o software chamar quando recebe o seu sinal de tempo real (o que ele
  * emitiu em `aoMudarConversas`): as conversas e, se indicada, essa conversa
@@ -31,6 +31,7 @@ export declare function useConversasMube({ base }?: {
     naoLidos: number;
     abrirIndividual: (pessoaId: string) => Promise<ConversaMube>;
     recarregar: () => Promise<void>;
+    definirPermissao: (conversaId: string, alvo: string, criarTickets: boolean) => Promise<void>;
 };
 /**
  * O número de mensagens por ler nas conversas com a Mube, para o menu do
@@ -68,4 +69,20 @@ export declare function useMensagensMube(conversaId: string | null, { base }?: {
     editar: (mensagemId: string, corpo: string) => Promise<void>;
     apagar: (mensagemId: string) => Promise<void>;
     marcarLida: () => Promise<void>;
+    criarTicket: (mensagemId: string, impacto: ImpactoMube) => Promise<{
+        codigo: string;
+        numero: number;
+        repetido: boolean;
+    }>;
+    acrescentarATicket: (mensagemId: string, numero: number) => Promise<{
+        codigo: string;
+    }>;
+    desligarTicket: (mensagemId: string) => Promise<void>;
+    ticketsDaConversa: () => Promise<{
+        numero: number;
+        codigo: string;
+        titulo: string;
+        estado: string;
+        estado_rotulo: string;
+    }[]>;
 };

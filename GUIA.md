@@ -290,6 +290,18 @@ O sinal só diz "mudou": os hooks voltam a ler pela rota do servidor, que é que
 
 > **Atenção à cópia:** o Supabase do projeto guarda **todas** as conversas do projeto com a Mube, também as individuais de outras pessoas. O componente só mostra a cada pessoa as suas, mas quem tem acesso direto à base de dados (o SQL Editor, a service role) consegue lê-las, como já hoje com os tickets.
 
+#### Tickets a partir das mensagens (desde a 0.9)
+
+Com as conversas ligadas, o pacote declara também `tickets_das_conversas` e a plataforma passa a dizer, em cada conversa, se quem pede pode criar tickets a partir das mensagens (`pode_criar_tickets`). Quem decide é a Mube: dá a permissão a pessoas do grupo (geral ou TaskForce) na central, e quem a tem pode dá-la aos outros, como um administrador de grupo do WhatsApp (nunca a tira a si próprio). Na individual só a Mube cria.
+
+O que o software desenha (o pacote só dá os hooks):
+
+- **No menu da mensagem**, com `pode_criar_tickets`: «Criar ticket» com o impacto (`criarTicket(mensagemId, impacto)`, devolve o código, ex.: «INF-26») e «Acrescentar a um ticket» (`ticketsDaConversa()` → `acrescentarATicket(mensagemId, numero)`). Com ticket, «Desligar do ticket» (`desligarTicket`), nunca na mensagem que o criou (`ticket.origem`).
+- **Por baixo do balão**, `mensagem.ticket`: «INF-26 · Correção» (`codigo` + `estado_rotulo`). Concluído (`estado: "concluida"`) → verde; descartado → «Encerrado», neutro. O estado muda sozinho: chega um evento `mensagem` com `acao: "ticket"`, a cópia guarda-o e o `aoMudarConversas` avisa.
+- **No cabeçalho do grupo**, só quando a conversa traz `permissoes` (a plataforma manda-as só a quem pode dar a permissão a alguém): a lista dos participantes com a caixa «cria tickets» → `useConversasMube().definirPermissao(conversaId, alvo, true|false)`.
+
+Sem SQL novo: a cópia guarda a mensagem inteira em `dados`. `pode_criar_tickets` e `permissoes` são de quem pede e não vão para a cópia.
+
 ### 3.9 Sugestões, relatos abertos e avisar quem reportou (opcional)
 
 **1. Sugestões (desde a 0.8).** As sugestões têm secção própria no Suporte: um quadro com as colunas Recebida, Vamos fazer, Feita e Não avançou, e cada uma abre numa folha lateral com a resposta da Mube. Não são tickets. Quem gere o software escolhe em **Acessos** quem vê a secção: é uma permissão à parte do suporte. Quem a tem vê e acompanha as sugestões de toda a equipa e pode enviar novas.
@@ -499,6 +511,13 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 2. `pnpm add github:mubesystems/componente-operacional-cliente#v<versão>`.
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
+
+### Da 0.8.2 para a 0.9.0
+
+- **Sem SQL novo.**
+- **Tickets a partir das mensagens das conversas** (só com `conversas: true`): `criarTicket`, `acrescentarATicket`, `desligarTicket` e `ticketsDaConversa` no `useMensagensMube`; `definirPermissao` no `useConversasMube`; `MensagemMube.ticket`, `ConversaMube.pode_criar_tickets` e `ConversaMube.permissoes`. Ver «Tickets a partir das mensagens» no §3.8.
+- **Rotas novas no servidor** (todas `conversas/*`): `POST|PUT|DELETE conversas/<id>/mensagens/<m>/ticket`, `GET conversas/<id>/tickets` e `PUT conversas/<id>/permissoes`. Se o software tem uma barreira própria antes da rota, deixar passá-las como as outras das conversas.
+- Sem o Operacional atualizado, nada muda: a plataforma não manda `pode_criar_tickets` e os botões não aparecem.
 
 ### Da 0.8.1 para a 0.8.2
 

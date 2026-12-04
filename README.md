@@ -147,6 +147,11 @@ ao suporte. Atenção: a cópia guarda também as individuais de outras pessoas
 cópia (precisa do webhook configurado), sem ir à Mube. Ver o §3.8 do
 [`GUIA.md`](GUIA.md).
 
+Desde a 0.9, quem tem a permissão do grupo (dada pela Mube, e passada de uns aos
+outros como num grupo do WhatsApp) cria um ticket a partir de uma mensagem, ou
+acrescenta-a a um; o estado do ticket chega na própria mensagem
+(`mensagem.ticket`), para o software o mostrar e pôr a verde quando concluído.
+
 ### 8. Sugestões, relatos abertos e avisar quem reportou (opcional, desde a 0.7)
 
 As sugestões têm secção própria no Suporte (desde a 0.8), para quem tiver a

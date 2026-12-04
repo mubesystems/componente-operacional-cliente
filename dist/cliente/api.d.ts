@@ -1,5 +1,5 @@
 import type { CamposDaCredencial, ModeloDeCredencial } from "../credenciais.js";
-import type { Acessos, ConversaMube, Credenciais, Drive, EstadoDoTour, Ficheiro, MembroDaMube, MensagemMube, NotificacaoLida, Sessao, SugestaoDetalhe, SugestaoResumo, TicketDetalhe, TicketNaCopia } from "../tipos.js";
+import type { Acessos, ConversaMube, Credenciais, Drive, EstadoDoTour, Ficheiro, ImpactoMube, MembroDaMube, MensagemMube, NotificacaoLida, Sessao, SugestaoDetalhe, SugestaoResumo, TicketDetalhe, TicketNaCopia } from "../tipos.js";
 export declare class ErroDoSuporte extends Error {
     readonly codigo: string;
     readonly estado: number;
@@ -125,6 +125,29 @@ export declare function criarApi(base: string): {
         conversa: ConversaMube;
         criada: boolean;
     }>;
+    criarTicket: (conversaId: string, mensagemId: string, impacto: ImpactoMube) => Promise<{
+        repetido: boolean;
+        ticket: {
+            numero: number;
+            codigo: string;
+        };
+    }>;
+    acrescentarATicket: (conversaId: string, mensagemId: string, numero: number) => Promise<{
+        ticket: {
+            codigo: string;
+        };
+    }>;
+    desligarTicket: (conversaId: string, mensagemId: string) => Promise<unknown>;
+    ticketsDaConversa: (conversaId: string) => Promise<{
+        tickets: {
+            numero: number;
+            codigo: string;
+            titulo: string;
+            estado: string;
+            estado_rotulo: string;
+        }[];
+    }>;
+    definirPermissao: (conversaId: string, alvo: string, criarTickets: boolean) => Promise<unknown>;
     enviarParaConversa: (ficheiro: Blob, nome: string, aoProgresso?: (fracao: number) => void, sinal?: AbortSignal) => Promise<Ficheiro>;
 };
 export type Api = ReturnType<typeof criarApi>;

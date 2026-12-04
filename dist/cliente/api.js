@@ -98,6 +98,12 @@ export function criarApi(base) {
         apagarMensagem: (conversaId, mensagemId) => pedir("DELETE", `conversas/${conversaId}/mensagens/${mensagemId}`, {}),
         marcarConversaLida: (conversaId, ate) => pedir("POST", `conversas/${conversaId}/lidas`, ate ? { ate } : {}),
         abrirIndividual: (pessoaId) => pedir("POST", "conversas/individual", { pessoaId }),
+        // v0.9.0: tickets a partir das mensagens.
+        criarTicket: (conversaId, mensagemId, impacto) => pedir("POST", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { impacto }),
+        acrescentarATicket: (conversaId, mensagemId, numero) => pedir("PUT", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { numero }),
+        desligarTicket: (conversaId, mensagemId) => pedir("DELETE", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, {}),
+        ticketsDaConversa: (conversaId) => pedir("GET", `conversas/${conversaId}/tickets`),
+        definirPermissao: (conversaId, alvo, criarTickets) => pedir("PUT", `conversas/${conversaId}/permissoes`, { alvo, criar_tickets: criarTickets }),
         enviarParaConversa: (ficheiro, nome, aoProgresso, sinal) => enviar(ficheiro, nome, aoProgresso, sinal, "conversas/ficheiros"),
     };
 }

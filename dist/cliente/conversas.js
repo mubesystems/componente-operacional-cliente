@@ -285,6 +285,16 @@ export function useConversasMube({ base = "/api/mube" } = {}) {
         return r.conversa;
     }, [m]);
     const recarregar = useCallback(() => recarregarLista(m), [m]);
+    /**
+     * v0.9.0: dar (`true`) ou tirar a permissão de criar tickets a outra pessoa
+     * do grupo. Só quem a tem a pode dar, e ninguém a tira a si próprio.
+     */
+    const definirPermissao = useCallback(async (conversaId, alvo, criarTickets) => {
+        await m.api.definirPermissao(conversaId, alvo, criarTickets);
+        await recarregarLista(m);
+        // O fio aberto também (o cabeçalho mostra quem tem a permissão).
+        recarregarConversasMube(conversaId);
+    }, [m]);
     return useMemo(() => ({
         ativo: estado.ativo,
         aCarregar: estado.aCarregar,
@@ -301,7 +311,8 @@ export function useConversasMube({ base = "/api/mube" } = {}) {
         naoLidos: estado.conversas.reduce((n, c) => n + porLerDe(c), 0),
         abrirIndividual,
         recarregar,
-    }), [estado, abrirIndividual, recarregar]);
+        definirPermissao,
+    }), [estado, abrirIndividual, recarregar, definirPermissao]);
 }
 /**
  * O número de mensagens por ler nas conversas com a Mube, para o menu do
@@ -387,6 +398,37 @@ export function useMensagensMube(conversaId, { base = "/api/mube" } = {}) {
         await m.api.apagarMensagem(conversaId, mensagemId);
         mudarFio(fio, { mensagens: fio.estado.mensagens.map((x) => (x.id === mensagemId ? { ...x, corpo: null, apagada: true, anexos: [], reacoes: [] } : x)) });
     }, [m, fio, conversaId]);
+    // ─── v0.9.0: tickets a partir das mensagens ───────────────────────────────
+    // A plataforma responde já; o estado do ticket chega na mensagem (relê-se o fio).
+    /** Cria o ticket desta mensagem (só com `pode_criar_tickets`). Devolve o código, ex.: «INF-26». */
+    const criarTicket = useCallback(async (mensagemId, impacto) => {
+        if (!fio || !conversaId)
+            throw new ErroDoSuporte("Nenhuma conversa aberta.", "sem_conversa", 0);
+        const r = await m.api.criarTicket(conversaId, mensagemId, impacto);
+        await recarregarFio(m, conversaId, fio);
+        return { codigo: r.ticket.codigo, numero: r.ticket.numero, repetido: r.repetido };
+    }, [m, fio, conversaId]);
+    /** Acrescenta a mensagem a um ticket que já existe (ver `ticketsDaConversa`). */
+    const acrescentarATicket = useCallback(async (mensagemId, numero) => {
+        if (!fio || !conversaId)
+            throw new ErroDoSuporte("Nenhuma conversa aberta.", "sem_conversa", 0);
+        const r = await m.api.acrescentarATicket(conversaId, mensagemId, numero);
+        await recarregarFio(m, conversaId, fio);
+        return r.ticket;
+    }, [m, fio, conversaId]);
+    /** Desliga a mensagem do ticket (nunca a que o criou). */
+    const desligarTicket = useCallback(async (mensagemId) => {
+        if (!fio || !conversaId)
+            return;
+        await m.api.desligarTicket(conversaId, mensagemId);
+        mudarFio(fio, { mensagens: fio.estado.mensagens.map((x) => (x.id === mensagemId ? { ...x, ticket: null } : x)) });
+    }, [m, fio, conversaId]);
+    /** Os tickets já ligados a mensagens desta conversa, para «Acrescentar a um ticket…». */
+    const ticketsDaConversa = useCallback(async () => {
+        if (!conversaId)
+            return [];
+        return (await m.api.ticketsDaConversa(conversaId)).tickets;
+    }, [m, conversaId]);
     /** Leu até à última mensagem: o contador desta conversa passa a zero. */
     const marcarLida = useCallback(async () => {
         if (!fio || !conversaId)
@@ -411,5 +453,9 @@ export function useMensagensMube(conversaId, { base = "/api/mube" } = {}) {
         editar,
         apagar,
         marcarLida,
+        criarTicket,
+        acrescentarATicket,
+        desligarTicket,
+        ticketsDaConversa,
     };
 }

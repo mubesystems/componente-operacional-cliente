@@ -11,10 +11,12 @@ export function juntarMensagem(antes, nova) {
     const limpa = semUrlsNaMensagem(nova);
     if (!antes)
         return limpa;
+    // v0.9.0: o ticket vem sempre do mais recente (o evento `acao: 'ticket'` só muda isto).
+    const ticket = "ticket" in limpa ? limpa.ticket : antes.ticket;
     if (antes.apagada && !limpa.apagada)
-        return antes;
+        return { ...antes, ticket };
     if (antes.editada && !limpa.editada && !limpa.apagada)
-        return antes;
+        return { ...antes, ticket };
     return limpa;
 }
 // Pela hora, não pelo texto: "…00Z" e "…00.000Z" são a mesma hora.
@@ -35,8 +37,9 @@ export function armazemEmMemoria() {
     return {
         async guardarConversas(lista) {
             for (const c of lista) {
-                const { por_ler: _p, ...resto } = c;
-                void _p;
+                // v0.9.0: `pode_criar_tickets` e `permissoes` são de quem pediu: não vão para a cópia (partilhada).
+                const { por_ler: _p, pode_criar_tickets: _t, permissoes: _q, ...resto } = c;
+                void _p, void _t, void _q;
                 conversas.set(c.id, { ...(conversas.get(c.id) ?? {}), ...resto });
             }
         },
@@ -268,8 +271,9 @@ export function armazemSupabase(supabase, opcoes = {}) {
                 return;
             const unicas = [...new Map(lista.map((c) => [c.id, c])).values()];
             const { error } = await supabase.from(t("conversas")).upsert(unicas.map((c) => {
-                const { por_ler: _p, ...dados } = c;
-                void _p;
+                // v0.9.0: `pode_criar_tickets` e `permissoes` são de quem pediu: não vão para a cópia (partilhada).
+                const { por_ler: _p, pode_criar_tickets: _t, permissoes: _q, ...dados } = c;
+                void _p, void _t, void _q;
                 return { id: c.id, tipo: c.tipo, arquivada: c.arquivada, dados, ultima_mensagem_em: c.ultima_mensagem_em, atualizado_em: new Date().toISOString() };
             }), { onConflict: "id" });
             falhou(error);

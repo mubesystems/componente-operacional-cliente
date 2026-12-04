@@ -18,7 +18,7 @@
 import type { Armazem } from "./armazem.js";
 import type { Estado, EstadoDaSugestao, PessoaDaEquipa, TicketNaCopia, Utilizador } from "../tipos.js";
 export { armazemEmMemoria, armazemSupabase, type Armazem, type ArmazemDeConversas } from "./armazem.js";
-export type { ConversaMube, Estado, MembroDaMube, MensagemMube, PessoaDaEquipa, TicketNaCopia, Utilizador } from "../tipos.js";
+export type { ConversaMube, Estado, ImpactoMube, MembroDaMube, MensagemMube, PessoaDaEquipa, TicketDaMensagemMube, TicketNaCopia, Utilizador } from "../tipos.js";
 /**
  * Uma mudança de estado de um ticket (o evento `estado` do webhook), para o
  * gancho `aoMudarTicket` (v0.7.0). `relatadoPor` vem do próprio
