@@ -26,6 +26,8 @@ export interface ArmazemDeConversas {
     marcarConversaLida(conversaId: string, utilizadorId: string, ate: string): Promise<void>;
     /** Os por ler de cada conversa, contados na cópia (a plataforma em baixo). */
     porLer(utilizadorId: string, conversaIds: string[]): Promise<Map<string, number>>;
+    /** v0.10.0 (`retencaoDias`): apaga da cópia as mensagens anteriores a esta hora (ISO). Opcional. */
+    limparMensagensAntes?(ate: string): Promise<void>;
 }
 export interface Armazem extends Partial<ArmazemDeConversas> {
     tickets(): Promise<TicketNaCopia[]>;

@@ -152,6 +152,14 @@ outros como num grupo do WhatsApp) cria um ticket a partir de uma mensagem, ou
 acrescenta-a a um; o estado do ticket chega na própria mensagem
 (`mensagem.ticket`), para o software o mostrar e pôr a verde quando concluído.
 
+Desde a 0.10, a gestão do software (`gestor`) cria e gere os seus grupos com a
+Mube e escolhe os decisores do grupo geral; quando um ticket fica pronto para
+validar, concluído ou encerrado, aparece um aviso na conversa, e quem o relatou
+(ou tem a permissão do grupo) responde «Está resolvido» / «Ainda não está» ali
+mesmo; ao criar um ticket, a IA sugere título, impacto e tickets parecidos; as
+mensagens fixam-se (até 3) e marcam-se como decisão; e há pesquisa nas
+conversas. `retencaoDias` limita quanto tempo a cópia guarda as mensagens.
+
 ### 8. Sugestões, relatos abertos e avisar quem reportou (opcional, desde a 0.7)
 
 As sugestões têm secção própria no Suporte (desde a 0.8), para quem tiver a

@@ -99,11 +99,24 @@ export function criarApi(base) {
         marcarConversaLida: (conversaId, ate) => pedir("POST", `conversas/${conversaId}/lidas`, ate ? { ate } : {}),
         abrirIndividual: (pessoaId) => pedir("POST", "conversas/individual", { pessoaId }),
         // v0.9.0: tickets a partir das mensagens.
-        criarTicket: (conversaId, mensagemId, impacto) => pedir("POST", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { impacto }),
+        criarTicket: (conversaId, mensagemId, impacto, titulo) => pedir("POST", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { impacto, ...(titulo ? { titulo } : {}) }),
         acrescentarATicket: (conversaId, mensagemId, numero) => pedir("PUT", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { numero }),
         desligarTicket: (conversaId, mensagemId) => pedir("DELETE", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, {}),
         ticketsDaConversa: (conversaId) => pedir("GET", `conversas/${conversaId}/tickets`),
         definirPermissao: (conversaId, alvo, criarTickets) => pedir("PUT", `conversas/${conversaId}/permissoes`, { alvo, criar_tickets: criarTickets }),
         enviarParaConversa: (ficheiro, nome, aoProgresso, sinal) => enviar(ficheiro, nome, aoProgresso, sinal, "conversas/ficheiros"),
+        // v0.10.0: grupos da gestão, avisos dos tickets, sugestão, destaques e pesquisa.
+        gestaoDosGrupos: () => pedir("GET", "conversas/gestao"),
+        marcarDecisor: (pessoa, decisor) => pedir("PUT", "conversas/gestao", { pessoa, decisor }),
+        criarGrupo: (dados) => pedir("POST", "conversas", dados),
+        mudarGrupo: (conversaId, dados) => pedir("PATCH", `conversas/${conversaId}`, dados),
+        arquivarGrupo: (conversaId) => pedir("DELETE", `conversas/${conversaId}`, {}),
+        aceitarNaConversa: (conversaId, numero) => pedir("POST", `conversas/${conversaId}/tickets/${numero}/aceite`, {}),
+        recusarNaConversa: (conversaId, numero, motivo, ficheiros = []) => pedir("POST", `conversas/${conversaId}/tickets/${numero}/recusa`, { motivo, ficheiros }),
+        sugestaoDoTicket: (conversaId, mensagens) => pedir("POST", `conversas/${conversaId}/ticket/sugestao`, { mensagens }),
+        destacar: (conversaId, mensagemId, tipo, ligado) => pedir("PUT", `conversas/${conversaId}/mensagens/${mensagemId}/destaque`, { tipo, ligado }),
+        destaques: (conversaId) => pedir("GET", `conversas/${conversaId}/destaques`),
+        decisoes: () => pedir("GET", "conversas/decisoes"),
+        pesquisar: (q) => pedir("GET", `conversas/pesquisa?q=${encodeURIComponent(q)}`),
     };
 }

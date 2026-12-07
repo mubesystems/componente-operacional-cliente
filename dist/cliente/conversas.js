@@ -28,7 +28,7 @@ const EVENTO = "mube:conversas";
 const POR_PAGINA = 50;
 /** Os códigos que dizem que as conversas não estão ligadas neste software (ou nesta sessão). */
 const DESLIGADAS = new Set(["rota_inexistente", "conversas_desligadas", "sem_sessao", "armazem_sem_conversas", "fora_da_equipa"]);
-const LISTA_INICIAL = { ativo: null, conversas: [], membros: [], conversaIndividual: false, defasado: false, erro: null, aCarregar: true };
+const LISTA_INICIAL = { ativo: null, conversas: [], membros: [], conversaIndividual: false, defasado: false, erro: null, aCarregar: true, podeCriarGrupos: false };
 const CONVERSA_INICIAL = { conversa: null, mensagens: [], seguinte: null, defasado: false, erro: null, aCarregar: true };
 const CONTADOR_INICIAL = { ativo: null, naoLidos: 0 };
 const motores = new Map();
@@ -127,6 +127,8 @@ function recarregarLista(m) {
             defasado: lista.defasado,
             erro: null,
             aCarregar: false,
+            // Com a plataforma em baixo, fica o que se sabia.
+            podeCriarGrupos: lista.defasado ? m.estado.podeCriarGrupos : Boolean(lista.podeCriarGrupos),
             ...(equipa ? { membros: equipa.membros, conversaIndividual: equipa.conversaIndividual } : {}),
         });
         // A lista diz o que mudou: as conversas abertas leem de novo.
@@ -295,11 +297,44 @@ export function useConversasMube({ base = "/api/mube" } = {}) {
         // O fio aberto também (o cabeçalho mostra quem tem a permissão).
         recarregarConversasMube(conversaId);
     }, [m]);
+    // ─── v0.10.0: a gestão cria e gere os grupos (só com `podeCriarGrupos` / `pode_gerir`) ───
+    const gestaoDosGrupos = useCallback(() => m.api.gestaoDosGrupos(), [m]);
+    const criarGrupo = useCallback(async (dados) => {
+        const r = await m.api.criarGrupo(dados);
+        await recarregarLista(m);
+        return r.conversa;
+    }, [m]);
+    const mudarGrupo = useCallback(async (conversaId, dados) => {
+        const r = await m.api.mudarGrupo(conversaId, dados);
+        await recarregarLista(m);
+        recarregarConversasMube(conversaId);
+        return r.conversa;
+    }, [m]);
+    const arquivarGrupo = useCallback(async (conversaId) => {
+        await m.api.arquivarGrupo(conversaId);
+        await recarregarLista(m);
+    }, [m]);
+    const marcarDecisor = useCallback(async (pessoa, decisor) => {
+        await m.api.marcarDecisor(pessoa, decisor);
+        await recarregarLista(m);
+    }, [m]);
+    /** v0.10.0: procurar nas conversas da pessoa (≥ 2 letras; até 30). */
+    const pesquisar = useCallback(async (q) => (q.trim().length < 2 ? [] : (await m.api.pesquisar(q.trim())).resultados), [m]);
+    /** v0.10.0: as decisões de todas as conversas da pessoa, as mais recentes primeiro. */
+    const decisoes = useCallback(async () => (await m.api.decisoes()).decisoes, [m]);
     return useMemo(() => ({
         ativo: estado.ativo,
         aCarregar: estado.aCarregar,
         erro: estado.erro,
         defasado: estado.defasado,
+        podeCriarGrupos: estado.podeCriarGrupos,
+        gestaoDosGrupos,
+        criarGrupo,
+        mudarGrupo,
+        arquivarGrupo,
+        marcarDecisor,
+        pesquisar,
+        decisoes,
         conversas: estado.conversas,
         grupos: estado.conversas.filter((c) => c.tipo !== "individual"),
         individuais: estado.conversas.filter((c) => c.tipo === "individual"),
@@ -312,7 +347,7 @@ export function useConversasMube({ base = "/api/mube" } = {}) {
         abrirIndividual,
         recarregar,
         definirPermissao,
-    }), [estado, abrirIndividual, recarregar, definirPermissao]);
+    }), [estado, abrirIndividual, recarregar, definirPermissao, gestaoDosGrupos, criarGrupo, mudarGrupo, arquivarGrupo, marcarDecisor, pesquisar, decisoes]);
 }
 /**
  * O número de mensagens por ler nas conversas com a Mube, para o menu do
@@ -401,10 +436,10 @@ export function useMensagensMube(conversaId, { base = "/api/mube" } = {}) {
     // ─── v0.9.0: tickets a partir das mensagens ───────────────────────────────
     // A plataforma responde já; o estado do ticket chega na mensagem (relê-se o fio).
     /** Cria o ticket desta mensagem (só com `pode_criar_tickets`). Devolve o código, ex.: «INF-26». */
-    const criarTicket = useCallback(async (mensagemId, impacto) => {
+    const criarTicket = useCallback(async (mensagemId, impacto, titulo) => {
         if (!fio || !conversaId)
             throw new ErroDoSuporte("Nenhuma conversa aberta.", "sem_conversa", 0);
-        const r = await m.api.criarTicket(conversaId, mensagemId, impacto);
+        const r = await m.api.criarTicket(conversaId, mensagemId, impacto, titulo);
         await recarregarFio(m, conversaId, fio);
         return { codigo: r.ticket.codigo, numero: r.ticket.numero, repetido: r.repetido };
     }, [m, fio, conversaId]);
@@ -428,6 +463,43 @@ export function useMensagensMube(conversaId, { base = "/api/mube" } = {}) {
         if (!conversaId)
             return [];
         return (await m.api.ticketsDaConversa(conversaId)).tickets;
+    }, [m, conversaId]);
+    // ─── v0.10.0 ──────────────────────────────────────────────────────────────
+    /** A sugestão da IA para o ticket (título, impacto, resumo, parecidos). `null` sem IA: o formulário segue como antes. */
+    const sugerirTicket = useCallback(async (mensagemIds) => {
+        if (!conversaId)
+            return null;
+        return (await m.api.sugestaoDoTicket(conversaId, mensagemIds)).sugestao;
+    }, [m, conversaId]);
+    /** «Está resolvido» no aviso do ticket. */
+    const aceitarTicket = useCallback(async (numero) => {
+        if (!fio || !conversaId)
+            return;
+        await m.api.aceitarNaConversa(conversaId, numero);
+        await recarregarFio(m, conversaId, fio);
+    }, [m, fio, conversaId]);
+    /** «Ainda não está», com o motivo (e ficheiros já enviados por `enviarFicheiro`). */
+    const recusarTicket = useCallback(async (numero, motivo, ficheiros = []) => {
+        if (!fio || !conversaId)
+            return;
+        await m.api.recusarNaConversa(conversaId, numero, motivo, ficheiros);
+        await recarregarFio(m, conversaId, fio);
+    }, [m, fio, conversaId]);
+    /** Fixar (até 3; a quarta tira a mais antiga) ou marcar como decisão. */
+    const destacar = useCallback(async (mensagemId, tipo, ligado) => {
+        if (!fio || !conversaId)
+            return;
+        const r = await m.api.destacar(conversaId, mensagemId, tipo, ligado);
+        if (r.mudaram.length > 1 || !r.mensagem)
+            await recarregarFio(m, conversaId, fio);
+        else
+            mudarFio(fio, { mensagens: fio.estado.mensagens.map((x) => (x.id === mensagemId ? r.mensagem : x)) });
+    }, [m, fio, conversaId]);
+    /** As fixadas e as decisões desta conversa (as fixadas podem ser mais antigas do que as carregadas). */
+    const destaques = useCallback(async () => {
+        if (!conversaId)
+            return { fixadas: [], decisoes: [] };
+        return m.api.destaques(conversaId);
     }, [m, conversaId]);
     /** Leu até à última mensagem: o contador desta conversa passa a zero. */
     const marcarLida = useCallback(async () => {
@@ -457,5 +529,10 @@ export function useMensagensMube(conversaId, { base = "/api/mube" } = {}) {
         acrescentarATicket,
         desligarTicket,
         ticketsDaConversa,
+        sugerirTicket,
+        aceitarTicket,
+        recusarTicket,
+        destacar,
+        destaques,
     };
 }

@@ -92,6 +92,13 @@ export interface ConfiguracaoMube {
      * fica no log e não falha o webhook; o evento não volta a ser tratado.
      */
     aoMudarSugestao?: (mudanca: MudancaDeSugestao) => void | Promise<void>;
+    /**
+     * v0.10.0: quantos dias de mensagens a cópia das conversas guarda
+     * (`mube_conversa_mensagens`). As mais antigas apagam-se de hora a hora; a
+     * plataforma continua a tê-las (e a servi-las quando está em linha). Sem a
+     * opção, guarda tudo (como até à 0.9).
+     */
+    retencaoDias?: number;
 }
 /** Uma sugestão que mudou de estado, para o gancho `aoMudarSugestao` (v0.8.0). */
 export interface MudancaDeSugestao {

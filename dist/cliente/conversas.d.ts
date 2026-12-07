@@ -1,4 +1,4 @@
-import type { ConversaMube, Ficheiro, ImpactoMube, MensagemMube } from "../tipos.js";
+import type { ConversaMube, Ficheiro, GestaoDosGruposMube, ImpactoMube, MensagemMube, MensagemNaConversaMube, SugestaoDoTicketMube } from "../tipos.js";
 /**
  * Para o software chamar quando recebe o seu sinal de tempo real (o que ele
  * emitiu em `aoMudarConversas`): as conversas e, se indicada, essa conversa
@@ -20,6 +20,22 @@ export declare function useConversasMube({ base }?: {
     aCarregar: boolean;
     erro: string | null;
     defasado: boolean;
+    podeCriarGrupos: boolean;
+    gestaoDosGrupos: () => Promise<GestaoDosGruposMube>;
+    criarGrupo: (dados: {
+        titulo: string;
+        clientes: string[];
+        mube?: string[];
+    }) => Promise<ConversaMube>;
+    mudarGrupo: (conversaId: string, dados: {
+        titulo?: string;
+        clientes?: string[];
+        mube?: string[];
+    }) => Promise<ConversaMube>;
+    arquivarGrupo: (conversaId: string) => Promise<void>;
+    marcarDecisor: (pessoa: string, decisor: boolean) => Promise<void>;
+    pesquisar: (q: string) => Promise<MensagemNaConversaMube[]>;
+    decisoes: () => Promise<MensagemNaConversaMube[]>;
     conversas: ConversaMube[];
     grupos: ConversaMube[];
     individuais: ConversaMube[];
@@ -69,7 +85,7 @@ export declare function useMensagensMube(conversaId: string | null, { base }?: {
     editar: (mensagemId: string, corpo: string) => Promise<void>;
     apagar: (mensagemId: string) => Promise<void>;
     marcarLida: () => Promise<void>;
-    criarTicket: (mensagemId: string, impacto: ImpactoMube) => Promise<{
+    criarTicket: (mensagemId: string, impacto: ImpactoMube, titulo?: string) => Promise<{
         codigo: string;
         numero: number;
         repetido: boolean;
@@ -85,4 +101,12 @@ export declare function useMensagensMube(conversaId: string | null, { base }?: {
         estado: string;
         estado_rotulo: string;
     }[]>;
+    sugerirTicket: (mensagemIds: string[]) => Promise<SugestaoDoTicketMube | null>;
+    aceitarTicket: (numero: number) => Promise<void>;
+    recusarTicket: (numero: number, motivo: string, ficheiros?: string[]) => Promise<void>;
+    destacar: (mensagemId: string, tipo: "fixada" | "decisao", ligado: boolean) => Promise<void>;
+    destaques: () => Promise<{
+        fixadas: MensagemMube[];
+        decisoes: MensagemMube[];
+    }>;
 };

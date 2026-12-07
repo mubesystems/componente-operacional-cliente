@@ -1,1 +1,1 @@
-export declare const VERSAO = "0.9.0";
+export declare const VERSAO = "0.10.0";

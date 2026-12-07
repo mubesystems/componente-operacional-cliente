@@ -12,11 +12,16 @@ export function juntarMensagem(antes, nova) {
     if (!antes)
         return limpa;
     // v0.9.0: o ticket vem sempre do mais recente (o evento `acao: 'ticket'` só muda isto).
-    const ticket = "ticket" in limpa ? limpa.ticket : antes.ticket;
+    // v0.10.0: os destaques e o aviso do sistema também (o evento `acao: 'destaque'`).
+    const recentes = {
+        ticket: "ticket" in limpa ? limpa.ticket : antes.ticket,
+        destaques: "destaques" in limpa ? limpa.destaques : antes.destaques,
+        sistema: "sistema" in limpa ? limpa.sistema : antes.sistema,
+    };
     if (antes.apagada && !limpa.apagada)
-        return { ...antes, ticket };
+        return { ...antes, ...recentes };
     if (antes.editada && !limpa.editada && !limpa.apagada)
-        return { ...antes, ticket };
+        return { ...antes, ...recentes };
     return limpa;
 }
 // Pela hora, não pelo texto: "…00Z" e "…00.000Z" são a mesma hora.
@@ -37,8 +42,8 @@ export function armazemEmMemoria() {
     return {
         async guardarConversas(lista) {
             for (const c of lista) {
-                // v0.9.0: `pode_criar_tickets` e `permissoes` são de quem pediu: não vão para a cópia (partilhada).
-                const { por_ler: _p, pode_criar_tickets: _t, permissoes: _q, ...resto } = c;
+                // v0.9.0: `pode_criar_tickets` e `permissoes` (e, v0.10, `pode_gerir`) são de quem pediu: não vão para a cópia (partilhada).
+                const { por_ler: _p, pode_criar_tickets: _t, permissoes: _q, pode_gerir: _g, ...resto } = c;
                 void _p, void _t, void _q;
                 conversas.set(c.id, { ...(conversas.get(c.id) ?? {}), ...resto });
             }
@@ -73,6 +78,11 @@ export function armazemEmMemoria() {
                 mapa.set(id, [...mensagens.values()].filter((m) => m.conversa_id === id && naoLidaPor(m, utilizadorId, lida)).length);
             }
             return mapa;
+        },
+        async limparMensagensAntes(ate) {
+            for (const [id, m] of mensagens)
+                if (Date.parse(m.criada_em) < Date.parse(ate))
+                    mensagens.delete(id);
         },
         async tickets() {
             return [...tickets.values()].sort((a, b) => b.numero - a.numero);
@@ -271,8 +281,8 @@ export function armazemSupabase(supabase, opcoes = {}) {
                 return;
             const unicas = [...new Map(lista.map((c) => [c.id, c])).values()];
             const { error } = await supabase.from(t("conversas")).upsert(unicas.map((c) => {
-                // v0.9.0: `pode_criar_tickets` e `permissoes` são de quem pediu: não vão para a cópia (partilhada).
-                const { por_ler: _p, pode_criar_tickets: _t, permissoes: _q, ...dados } = c;
+                // v0.9.0: `pode_criar_tickets` e `permissoes` (e, v0.10, `pode_gerir`) são de quem pediu: não vão para a cópia (partilhada).
+                const { por_ler: _p, pode_criar_tickets: _t, permissoes: _q, pode_gerir: _g, ...dados } = c;
                 void _p, void _t, void _q;
                 return { id: c.id, tipo: c.tipo, arquivada: c.arquivada, dados, ultima_mensagem_em: c.ultima_mensagem_em, atualizado_em: new Date().toISOString() };
             }), { onConflict: "id" });
@@ -362,6 +372,10 @@ export function armazemSupabase(supabase, opcoes = {}) {
                 mapa.set(id, count ?? 0);
             }));
             return mapa;
+        },
+        async limparMensagensAntes(ate) {
+            const { error } = await supabase.from(t("mensagens")).delete().lt("criada_em", ate);
+            falhou(error);
         },
         async tour(utilizadorId) {
             const { data, error } = await supabase.from(t("tour")).select("estado").eq("utilizador_id", utilizadorId).maybeSingle();

@@ -302,6 +302,22 @@ O que o software desenha (o pacote só dá os hooks):
 
 Sem SQL novo: a cópia guarda a mensagem inteira em `dados`. `pode_criar_tickets` e `permissoes` são de quem pede e não vão para a cópia.
 
+#### Grupos da gestão, avisos dos tickets, fixadas e decisões (desde a 0.10)
+
+Com as conversas ligadas, o pacote declara também `grupos_do_cliente`, `avisos_de_tickets` e `destaques`. O `utilizador()` passa a contar com o `gestor` (o mesmo que vê o separador «Acessos»): a plataforma confia nele como confia no `id`, e só o usa para gerir os grupos.
+
+O que o software desenha:
+
+- **Grupos da gestão.** Com `useConversasMube().podeCriarGrupos`: «Novo grupo com a Mube» → `gestaoDosGrupos()` (a equipa do projeto, com `decisor`, e os membros da Mube) → `criarGrupo({ titulo, clientes, mube? })` (`clientes` são ids do software; quem cria entra sempre; sem `mube`, entram os do projeto). Numa TaskForce com `pode_gerir`: `mudarGrupo(id, { titulo?, clientes?, mube? })` e `arquivarGrupo(id)`. O grupo geral é dos decisores: `marcarDecisor(pessoa, true|false)`. A conversa traz `criada_pelo_cliente`. A Mube é avisada de cada mudança. As individuais continuam a ser abertas pela Mube.
+- **Avisos dos tickets.** Quando um ticket ligado à conversa fica pronto para validar, concluído ou encerrado, entra uma mensagem com `sistema` (`{ tipo: "ticket", estado, relatado_por }`) e o `ticket` com o estado de agora. Desenha-se sem autor, ao centro. Com `ticket.estado === "aguardando_aceite"` e quem pede ser `sistema.relatado_por` ou ter `pode_criar_tickets`: «Está resolvido» (`aceitarTicket(numero)`) e «Ainda não está» (`recusarTicket(numero, motivo, ficheiros?)`, motivo obrigatório). Não é preciso estar liberado para o suporte. Um aviso antigo deixa de pedir validação quando o ticket muda.
+- **Sugestão da IA ao criar o ticket.** `sugerirTicket([mensagemIds])` → `{ titulo, impacto, resumo, semelhantes }` (ou `null`: o formulário segue como antes). Os `semelhantes` são tickets em aberto que parecem o mesmo («Parece o INF-22» → `acrescentarATicket(mensagemId, 22)`). O título aceite vai em `criarTicket(mensagemId, impacto, titulo)`.
+- **Fixadas e decisões.** `destacar(mensagemId, "fixada" | "decisao", true|false)`; até 3 fixadas por conversa (a quarta tira a mais antiga). A mensagem traz `destaques: { fixada, decisao }` (com quem marcou); a faixa das fixadas lê-se com `destaques()` (podem ser mais antigas do que as carregadas). A lista «Decisões» de todas as conversas da pessoa: `useConversasMube().decisoes()`. Um aviso do sistema não se destaca.
+- **Pesquisa.** `useConversasMube().pesquisar(q)` (≥ 2 letras; até 30 mensagens, as mais recentes primeiro), nas conversas em que a pessoa está.
+
+**Retenção da cópia (opcional).** `retencaoDias: 180` em `criarRotasMube` apaga da cópia (`mube_conversa_mensagens`) as mensagens com mais de 180 dias, de hora a hora. A plataforma continua a tê-las.
+
+Sem SQL novo. `pode_gerir` é de quem pede e não vai para a cópia.
+
 ### 3.9 Sugestões, relatos abertos e avisar quem reportou (opcional)
 
 **1. Sugestões (desde a 0.8).** As sugestões têm secção própria no Suporte: um quadro com as colunas Recebida, Vamos fazer, Feita e Não avançou, e cada uma abre numa folha lateral com a resposta da Mube. Não são tickets. Quem gere o software escolhe em **Acessos** quem vê a secção: é uma permissão à parte do suporte. Quem a tem vê e acompanha as sugestões de toda a equipa e pode enviar novas.
@@ -511,6 +527,15 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 2. `pnpm add github:mubesystems/componente-operacional-cliente#v<versão>`.
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
+
+### Da 0.9.0 para a 0.10.0
+
+- **Sem SQL novo.**
+- Passar `gestor` no `utilizador()` (se ainda não passa: é o mesmo do separador «Acessos»).
+- **Grupos da gestão, avisos dos tickets, sugestão da IA, fixadas, decisões e pesquisa** (só com `conversas: true`). Ver «Grupos da gestão, avisos dos tickets, fixadas e decisões» no §3.8.
+- **Rotas novas no servidor** (todas `conversas/*`): `POST conversas`, `PATCH|DELETE conversas/<id>`, `GET|PUT conversas/gestao`, `GET conversas/pesquisa`, `GET conversas/decisoes`, `GET conversas/<id>/destaques`, `PUT conversas/<id>/mensagens/<m>/destaque`, `POST conversas/<id>/tickets/<n>/aceite|recusa` e `POST conversas/<id>/ticket/sugestao`.
+- Opcional: `retencaoDias` para a cópia das mensagens.
+- Sem o Operacional atualizado, nada muda: a plataforma não manda `pode_gerir`, avisos nem destaques.
 
 ### Da 0.8.2 para a 0.9.0
 

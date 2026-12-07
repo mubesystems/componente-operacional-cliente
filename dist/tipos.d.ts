@@ -322,6 +322,38 @@ export interface ConversaMube {
         dada_por: string | null;
         dada_em: string;
     }[];
+    /** v0.10.0: uma TaskForce criada pela gestão do software do cliente. */
+    criada_pelo_cliente?: boolean;
+    /** v0.10.0: quem pede (da gestão) pode mudar o nome, as pessoas ou arquivar. Só vem da plataforma. */
+    pode_gerir?: boolean;
+}
+/** v0.10.0: a equipa do projeto e os membros da Mube, para a gestão criar e gerir grupos. */
+export interface GestaoDosGruposMube {
+    equipa: (PessoaNaConversa & {
+        email: string | null;
+        decisor: boolean;
+    })[];
+    membros_mube: PessoaNaConversa[];
+}
+/** v0.10.0: a sugestão da IA para o ticket a partir das mensagens escolhidas. */
+export interface SugestaoDoTicketMube {
+    titulo: string;
+    impacto: ImpactoMube;
+    resumo: string;
+    /** Tickets em aberto que parecem o mesmo problema (até 3): «Acrescentar ao INF-22». */
+    semelhantes: {
+        numero: number;
+        codigo: string;
+        titulo: string;
+        estado_rotulo: string;
+    }[];
+}
+/** v0.10.0: uma mensagem encontrada (pesquisa) ou marcada como decisão, com a conversa dela. */
+export interface MensagemNaConversaMube {
+    conversa: ConversaMube;
+    mensagem: MensagemMube;
+    /** Só nas decisões: quando foi marcada. */
+    marcada_em?: string;
 }
 /** v0.9.0: o ticket a que uma mensagem está ligada, com o estado atual. */
 export interface TicketDaMensagemMube {
@@ -360,13 +392,35 @@ export interface MensagemMube {
     }[];
     /** v0.9.0: o ticket criado a partir desta mensagem (ou a que foi acrescentada); null sem ticket. */
     ticket?: TicketDaMensagemMube | null;
+    /**
+     * v0.10.0: um aviso automático (ticket pronto para validar, concluído, encerrado).
+     * Desenha-se sem autor; `ticket` traz o estado de agora. `relatado_por` é o id
+     * (do software) de quem relatou — quem pode responder «Está resolvido» / «Ainda não está»,
+     * junto com quem tem `pode_criar_tickets`.
+     */
+    sistema?: {
+        tipo: "ticket";
+        estado: string;
+        relatado_por: string | null;
+    } | null;
+    /** v0.10.0: fixada (até 3 por conversa) e decisão, com quem marcou. */
+    destaques?: {
+        fixada: {
+            por: string;
+            em: string;
+        } | null;
+        decisao: {
+            por: string;
+            em: string;
+        } | null;
+    };
 }
 /** Um membro da Mube do projeto, para o fim da lista da equipa no chat do software. */
 export type MembroDaMube = PessoaNaConversa;
 /** O evento de webhook `mensagem` (D6). */
 export interface EventoDeMensagem {
     /** `ticket` (v0.9.0): a mensagem foi ligada/desligada ou o estado do ticket mudou. */
-    acao: "nova" | "editada" | "apagada" | "ticket";
+    acao: "nova" | "editada" | "apagada" | "ticket" | "destaque";
     conversa: ConversaMube;
     mensagem: MensagemMube;
 }

@@ -158,9 +158,20 @@ export function criarRotasMube(config) {
         tentadaEm = agora;
         ativacao = (async () => {
             // v0.9.0: com as conversas vêm os tickets a partir das mensagens (o software desenha o botão e o chip; GUIA §3.8).
-            await plataforma("PUT", "/capacidades", { versao: VERSAO, conversas: Boolean(config.conversas), tickets_das_conversas: Boolean(config.conversas) });
+            // v0.10.0: os grupos da gestão, os avisos dos tickets e os destaques (GUIA §3.9).
+            const ligadas = Boolean(config.conversas);
+            await plataforma("PUT", "/capacidades", {
+                versao: VERSAO,
+                conversas: ligadas,
+                tickets_das_conversas: ligadas,
+                grupos_do_cliente: ligadas,
+                avisos_de_tickets: ligadas,
+                destaques: ligadas,
+            });
             if (config.conversas)
                 await enviarEquipa();
+            if (config.conversas)
+                await limparCopia();
             declaradaEm = Date.now();
         })()
             .catch((e) => console.error("[mube] conversas: não foi possível declarar à plataforma", e instanceof Error ? e.message : e))
@@ -170,6 +181,27 @@ export function criarRotasMube(config) {
         return ativacao;
     }
     const indisponivel = (e) => e instanceof Falha && (e.codigo === "plataforma_indisponivel" || e.estado >= 500);
+    /** v0.10.0 (`retencaoDias`): a cópia só guarda as mensagens dos últimos N dias. */
+    async function limparCopia() {
+        const dias = config.retencaoDias;
+        if (!dias || !Number.isFinite(dias) || dias < 1)
+            return;
+        const limpar = armazem.limparMensagensAntes;
+        if (!limpar)
+            return;
+        await limpar(new Date(Date.now() - Math.floor(dias) * 24 * HORA_MS).toISOString()).catch((e) => console.error("[mube] conversas: a cópia não foi limpa", e));
+    }
+    /** Um pedido à plataforma que, em baixo, dá 502 com uma frase para a pessoa. */
+    async function naPlataforma(metodo, caminho, corpo) {
+        try {
+            return await plataforma(metodo, caminho, corpo);
+        }
+        catch (e) {
+            if (indisponivel(e))
+                throw new Falha(502, "plataforma_indisponivel", "Não foi possível: a Mube não respondeu. Tente de novo daqui a pouco.");
+            throw e;
+        }
+    }
     /** D6: o evento `mensagem` ou `conversa` guardado na cópia, e o aviso ao software. */
     async function guardarEventoDeConversa(tipo, dados) {
         const copia = copiaDeConversas();
@@ -193,9 +225,36 @@ export function criarRotasMube(config) {
         const copia = copiaDeConversas();
         // A primeira vez: espera pela declaração, senão a plataforma ainda diz que estão desligadas.
         await ativar();
-        const utilizador = { id: quem.id, nome: quem.nome ?? null, email: quem.email ?? null, fotoUrl: quem.fotoUrl ?? null };
+        // v0.10.0: `gestor` vai com quem age (a plataforma confia no software, como no `id`): só serve para gerir os grupos.
+        const gestor = Boolean(quem.gestor);
+        const utilizador = { id: quem.id, nome: quem.nome ?? null, email: quem.email ?? null, fotoUrl: quem.fotoUrl ?? null, gestor };
         const doPedido = async () => (await request.json().catch(() => ({})));
         const quemNoUrl = `utilizador=${encodeURIComponent(quem.id)}`;
+        const avisar = async (conversaId) => avisarSoftware(conversaId, await copia.participantesDe(conversaId).catch(() => [quem.id]));
+        // ─── v0.10.0: grupos da gestão, pesquisa e decisões ───
+        if (partes[1] === "gestao" && partes.length === 2 && metodo === "GET") {
+            return json(await naPlataforma("GET", `/conversas/gestao?${quemNoUrl}${gestor ? "&gestor=1" : ""}`));
+        }
+        if (partes[1] === "gestao" && partes.length === 2 && metodo === "PUT") {
+            const { pessoa, decisor } = await doPedido();
+            return json(await naPlataforma("PUT", "/conversas/gestao", { utilizador, pessoa, decisor }));
+        }
+        if (partes[1] === "pesquisa" && partes.length === 2 && metodo === "GET") {
+            const q = new URL(request.url).searchParams.get("q") ?? "";
+            if (q.trim().length < 2)
+                return json({ resultados: [] });
+            return json(await naPlataforma("GET", `/conversas/pesquisa?${quemNoUrl}&q=${encodeURIComponent(q.slice(0, 100))}`));
+        }
+        if (partes[1] === "decisoes" && partes.length === 2 && metodo === "GET") {
+            return json(await naPlataforma("GET", `/conversas/decisoes?${quemNoUrl}`));
+        }
+        if (partes.length === 1 && metodo === "POST") {
+            const { titulo, clientes, mube } = await doPedido();
+            const r = await naPlataforma("POST", "/conversas", { utilizador, titulo, clientes, mube });
+            await naCopia(() => copia.guardarConversas([r.conversa]));
+            await avisarSoftware(r.conversa.id, r.conversa.participantes.map((p) => p.id));
+            return json(r, 201);
+        }
         if (partes[0] === "equipa-mube" && partes.length === 1 && metodo === "GET") {
             try {
                 const r = await plataforma("GET", `/equipa-mube?${quemNoUrl}`);
@@ -210,9 +269,9 @@ export function criarRotasMube(config) {
         }
         if (partes.length === 1 && metodo === "GET") {
             try {
-                const r = await plataforma("GET", `/conversas?${quemNoUrl}`);
+                const r = await plataforma("GET", `/conversas?${quemNoUrl}${gestor ? "&gestor=1" : ""}`);
                 await naCopia(() => copia.guardarConversas(r.conversas));
-                return json({ conversas: r.conversas, defasado: false });
+                return json({ conversas: r.conversas, defasado: false, podeCriarGrupos: gestor && Boolean(r.pode_criar_grupos) });
             }
             catch (e) {
                 if (!indisponivel(e))
@@ -260,6 +319,46 @@ export function criarRotasMube(config) {
         const id = partes[1];
         if (!id || !ID.test(id))
             throw new Falha(404, "conversa_inexistente", "Essa conversa não existe.");
+        // v0.10.0: a gestão muda (PATCH) ou arquiva (DELETE) uma TaskForce em que está.
+        if (partes.length === 2 && (metodo === "PATCH" || metodo === "DELETE")) {
+            const pedido = metodo === "PATCH" ? await doPedido() : {};
+            const antes = await copia.participantesDe(id).catch(() => [quem.id]);
+            const r = await naPlataforma(metodo, `/conversas/${id}`, {
+                utilizador,
+                ...(metodo === "PATCH" ? { titulo: pedido.titulo, clientes: pedido.clientes, mube: pedido.mube } : {}),
+            });
+            if (r.conversa)
+                await naCopia(() => copia.guardarConversas([r.conversa]));
+            await avisarSoftware(id, [...antes, ...(r.conversa?.participantes.map((p) => p.id) ?? [])]);
+            return json(r);
+        }
+        if (partes[2] === "destaques" && partes.length === 3 && metodo === "GET") {
+            return json(await naPlataforma("GET", `/conversas/${id}/destaques?${quemNoUrl}`));
+        }
+        // v0.10.0: fixar / marcar como decisão.
+        if (partes[2] === "mensagens" && partes.length === 5 && ID.test(partes[3]) && partes[4] === "destaque" && metodo === "PUT") {
+            const { tipo, ligado } = await doPedido();
+            const r = await naPlataforma("PUT", `/conversas/${id}/mensagens/${partes[3]}/destaque`, { utilizador, tipo, ligado });
+            if (r.mensagem)
+                await naCopia(() => copia.guardarMensagens([r.mensagem]));
+            await avisar(id);
+            return json(r);
+        }
+        // v0.10.0: «Está resolvido» / «Ainda não está» no aviso do ticket.
+        if (partes[2] === "tickets" && partes.length === 5 && /^\d+$/.test(partes[3]) && (partes[4] === "aceite" || partes[4] === "recusa") && metodo === "POST") {
+            const pedido = await doPedido();
+            const r = await naPlataforma("POST", `/conversas/${id}/tickets/${partes[3]}/${partes[4]}`, {
+                utilizador,
+                ...(partes[4] === "recusa" ? { motivo: pedido.motivo, ficheiros: pedido.ficheiros } : {}),
+            });
+            await avisar(id);
+            return json(r);
+        }
+        // v0.10.0: a sugestão da IA para o ticket (título, impacto, resumo, parecidos).
+        if (partes[2] === "ticket" && partes[3] === "sugestao" && partes.length === 4 && metodo === "POST") {
+            const { mensagens } = await doPedido();
+            return json(await naPlataforma("POST", `/conversas/${id}/ticket/sugestao`, { utilizador, mensagens }));
+        }
         if (partes[2] === "mensagens" && partes.length === 3 && metodo === "GET") {
             const antes = new URL(request.url).searchParams.get("antes");
             try {
@@ -323,7 +422,7 @@ export function criarRotasMube(config) {
         // ─── v0.9.0: tickets a partir das mensagens (sempre em nome da pessoa da sessão) ───
         if (partes[2] === "mensagens" && partes.length === 5 && ID.test(partes[3]) && partes[4] === "ticket" && ["POST", "PUT", "DELETE"].includes(metodo)) {
             const pedido = metodo === "DELETE" ? {} : await doPedido();
-            const extra = metodo === "POST" ? { impacto: pedido.impacto } : metodo === "PUT" ? { numero: pedido.numero } : {};
+            const extra = metodo === "POST" ? { impacto: pedido.impacto, titulo: typeof pedido.titulo === "string" ? pedido.titulo : undefined } : metodo === "PUT" ? { numero: pedido.numero } : {};
             try {
                 const r = await plataforma(metodo, `/conversas/${id}/mensagens/${partes[3]}/ticket`, { utilizador, ...extra });
                 await avisarSoftware(id, await copia.participantesDe(id).catch(() => [quem.id]));

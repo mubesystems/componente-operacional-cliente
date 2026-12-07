@@ -1,5 +1,5 @@
 import type { CamposDaCredencial, ModeloDeCredencial } from "../credenciais.js";
-import type { Acessos, ConversaMube, Credenciais, Drive, EstadoDoTour, Ficheiro, ImpactoMube, MembroDaMube, MensagemMube, NotificacaoLida, Sessao, SugestaoDetalhe, SugestaoResumo, TicketDetalhe, TicketNaCopia } from "../tipos.js";
+import type { Acessos, ConversaMube, Credenciais, Drive, EstadoDoTour, Ficheiro, GestaoDosGruposMube, ImpactoMube, MembroDaMube, MensagemMube, MensagemNaConversaMube, NotificacaoLida, Sessao, SugestaoDetalhe, SugestaoDoTicketMube, SugestaoResumo, TicketDetalhe, TicketNaCopia } from "../tipos.js";
 export declare class ErroDoSuporte extends Error {
     readonly codigo: string;
     readonly estado: number;
@@ -95,6 +95,7 @@ export declare function criarApi(base: string): {
     conversas: () => Promise<{
         conversas: ConversaMube[];
         defasado: boolean;
+        podeCriarGrupos?: boolean;
     }>;
     /** v0.7.0: o número por ler, contado na cópia do servidor do software (sem ir à plataforma). */
     porLerConversas: () => Promise<{
@@ -125,7 +126,7 @@ export declare function criarApi(base: string): {
         conversa: ConversaMube;
         criada: boolean;
     }>;
-    criarTicket: (conversaId: string, mensagemId: string, impacto: ImpactoMube) => Promise<{
+    criarTicket: (conversaId: string, mensagemId: string, impacto: ImpactoMube, titulo?: string) => Promise<{
         repetido: boolean;
         ticket: {
             numero: number;
@@ -149,5 +150,41 @@ export declare function criarApi(base: string): {
     }>;
     definirPermissao: (conversaId: string, alvo: string, criarTickets: boolean) => Promise<unknown>;
     enviarParaConversa: (ficheiro: Blob, nome: string, aoProgresso?: (fracao: number) => void, sinal?: AbortSignal) => Promise<Ficheiro>;
+    gestaoDosGrupos: () => Promise<GestaoDosGruposMube>;
+    marcarDecisor: (pessoa: string, decisor: boolean) => Promise<unknown>;
+    criarGrupo: (dados: {
+        titulo: string;
+        clientes: string[];
+        mube?: string[];
+    }) => Promise<{
+        conversa: ConversaMube;
+    }>;
+    mudarGrupo: (conversaId: string, dados: {
+        titulo?: string;
+        clientes?: string[];
+        mube?: string[];
+    }) => Promise<{
+        conversa: ConversaMube;
+    }>;
+    arquivarGrupo: (conversaId: string) => Promise<unknown>;
+    aceitarNaConversa: (conversaId: string, numero: number) => Promise<unknown>;
+    recusarNaConversa: (conversaId: string, numero: number, motivo: string, ficheiros?: string[]) => Promise<unknown>;
+    sugestaoDoTicket: (conversaId: string, mensagens: string[]) => Promise<{
+        sugestao: SugestaoDoTicketMube | null;
+    }>;
+    destacar: (conversaId: string, mensagemId: string, tipo: "fixada" | "decisao", ligado: boolean) => Promise<{
+        mensagem: MensagemMube | null;
+        mudaram: string[];
+    }>;
+    destaques: (conversaId: string) => Promise<{
+        fixadas: MensagemMube[];
+        decisoes: MensagemMube[];
+    }>;
+    decisoes: () => Promise<{
+        decisoes: MensagemNaConversaMube[];
+    }>;
+    pesquisar: (q: string) => Promise<{
+        resultados: MensagemNaConversaMube[];
+    }>;
 };
 export type Api = ReturnType<typeof criarApi>;
