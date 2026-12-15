@@ -160,6 +160,11 @@ mesmo; ao criar um ticket, a IA sugere título, impacto e tickets parecidos; as
 mensagens fixam-se (até 3) e marcam-se como decisão; e há pesquisa nas
 conversas. `retencaoDias` limita quanto tempo a cópia guarda as mensagens.
 
+Desde a 0.11, `grupos` no `utilizador()` separa quem cria grupos de quem gere os
+acessos, e há dois hooks novos: `useEntregasMube()` (as entregas publicadas pela
+Mube, com a data e o que ela escolheu mostrar) e `useReunioesMube()` (as reuniões
+da equipa com a Mube), por omissão só para o `gestor`.
+
 ### 8. Sugestões, relatos abertos e avisar quem reportou (opcional, desde a 0.7)
 
 As sugestões têm secção própria no Suporte (desde a 0.8), para quem tiver a

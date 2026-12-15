@@ -528,6 +528,17 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.10.0 para a 0.11.0
+
+- **Sem SQL novo.**
+- **Entregas** (`useEntregasMube`, `GET entregas`): as entregas que a Mube publicou, com a data e o que a Mube escolheu mostrar em cada uma (nome, descrição, progresso, tickets e tarefas; o resto vem a `null`). Vê-as quem tem `entregas: true` no `utilizador()`; sem o campo, só o `gestor`.
+- **Reuniões** (`useReunioesMube`, `GET reunioes`): todas as reuniões com a Mube em que esteve alguém da equipa (pelo email da conta, por isso a `equipa` tem de o trazer). Vê-as quem tem `reunioes: true` no `utilizador()`; sem o campo, só o `gestor`.
+- **`grupos` no `utilizador()`**: quem cria e gere os grupos com a Mube, à parte do `gestor`. Sem o campo, vale o `gestor`. Escolher quem está no grupo geral continua só do `gestor`.
+- **`ticketsDaConversa`** traz também `prioridade`, `prazo`, `criado_em` e `atualizado_em`, para desenhar o quadro dos tickets de um grupo.
+- **`useNaoLidosMube()`** devolve também `conversas`: em quantas conversas a pessoa está, para o software decidir se mostra a entrada no menu.
+- Se o software tem uma barreira própria antes da rota, deixar passar `GET entregas` e `GET reunioes`: quem decide é o pacote.
+- Sem o Operacional atualizado, as duas rotas respondem `404`.
+
 ### Da 0.9.0 para a 0.10.0
 
 - **Sem SQL novo.**

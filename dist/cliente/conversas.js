@@ -30,7 +30,7 @@ const POR_PAGINA = 50;
 const DESLIGADAS = new Set(["rota_inexistente", "conversas_desligadas", "sem_sessao", "armazem_sem_conversas", "fora_da_equipa"]);
 const LISTA_INICIAL = { ativo: null, conversas: [], membros: [], conversaIndividual: false, defasado: false, erro: null, aCarregar: true, podeCriarGrupos: false };
 const CONVERSA_INICIAL = { conversa: null, mensagens: [], seguinte: null, defasado: false, erro: null, aCarregar: true };
-const CONTADOR_INICIAL = { ativo: null, naoLidos: 0 };
+const CONTADOR_INICIAL = { ativo: null, naoLidos: 0, conversas: 0 };
 const motores = new Map();
 function motorDe(base) {
     const existente = motores.get(base);
@@ -55,8 +55,10 @@ function mudarLista(m, parte) {
     // A lista é a fonte mais fresca: o contador do menu segue-a.
     if (m.estado.ativo !== null) {
         const naoLidos = m.estado.ativo ? m.estado.conversas.reduce((n, c) => n + porLerDe(c), 0) : 0;
-        if (m.contador.estado.ativo !== m.estado.ativo || m.contador.estado.naoLidos !== naoLidos)
-            m.contador.estado = { ativo: m.estado.ativo, naoLidos };
+        const conversas = m.estado.ativo ? m.estado.conversas.length : 0;
+        const c = m.contador.estado;
+        if (c.ativo !== m.estado.ativo || c.naoLidos !== naoLidos || c.conversas !== conversas)
+            m.contador.estado = { ativo: m.estado.ativo, naoLidos, conversas };
     }
     for (const o of m.ouvintes)
         o();
@@ -64,7 +66,7 @@ function mudarLista(m, parte) {
 }
 function mudarContador(m, estado) {
     const atual = m.contador.estado;
-    if (atual.ativo !== estado.ativo || atual.naoLidos !== estado.naoLidos) {
+    if (atual.ativo !== estado.ativo || atual.naoLidos !== estado.naoLidos || atual.conversas !== estado.conversas) {
         m.contador.estado = estado;
         for (const o of m.ouvintes)
             o();
@@ -84,11 +86,11 @@ function recarregarContador(m) {
         .then((r) => {
         // Se entretanto a lista montou, a dela é mais fresca.
         if (m.montados === 0)
-            mudarContador(m, { ativo: true, naoLidos: r.naoLidos });
+            mudarContador(m, { ativo: true, naoLidos: r.naoLidos, conversas: r.conversas });
     })
         .catch((e) => {
         if (DESLIGADAS.has(codigoDoErro(e)))
-            mudarContador(m, { ativo: false, naoLidos: 0 });
+            mudarContador(m, { ativo: false, naoLidos: 0, conversas: 0 });
         // Outra falha (rede, servidor): fica o último número; tenta de novo na próxima volta.
     })
         .finally(() => {
@@ -369,7 +371,7 @@ export function useNaoLidosMube({ base = "/api/mube" } = {}) {
         montarContador(m);
         return () => desmontarContador(m);
     }, [m]);
-    return { ativo: estado.ativo, naoLidos: estado.naoLidos };
+    return { ativo: estado.ativo, naoLidos: estado.naoLidos, conversas: estado.conversas };
 }
 /**
  * Uma conversa aberta: as mensagens (da mais antiga para a mais recente),

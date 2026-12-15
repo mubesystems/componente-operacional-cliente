@@ -1,5 +1,5 @@
 import type { CamposDaCredencial, ModeloDeCredencial } from "../credenciais.js";
-import type { Acessos, ConversaMube, Credenciais, Drive, EstadoDoTour, Ficheiro, GestaoDosGruposMube, ImpactoMube, MembroDaMube, MensagemMube, MensagemNaConversaMube, NotificacaoLida, Sessao, SugestaoDetalhe, SugestaoDoTicketMube, SugestaoResumo, TicketDetalhe, TicketNaCopia } from "../tipos.js";
+import type { Acessos, ConversaMube, Credenciais, Drive, EstadoDoTour, Ficheiro, GestaoDosGruposMube, ImpactoMube, MembroDaMube, MensagemMube, MensagemNaConversaMube, NotificacaoLida, Sessao, SugestaoDetalhe, SugestaoDoTicketMube, SugestaoResumo, TicketDetalhe, TicketNaCopia, EntregaMube, ReuniaoMube, TicketDaConversaMube } from "../tipos.js";
 export declare class ErroDoSuporte extends Error {
     readonly codigo: string;
     readonly estado: number;
@@ -140,13 +140,7 @@ export declare function criarApi(base: string): {
     }>;
     desligarTicket: (conversaId: string, mensagemId: string) => Promise<unknown>;
     ticketsDaConversa: (conversaId: string) => Promise<{
-        tickets: {
-            numero: number;
-            codigo: string;
-            titulo: string;
-            estado: string;
-            estado_rotulo: string;
-        }[];
+        tickets: TicketDaConversaMube[];
     }>;
     definirPermissao: (conversaId: string, alvo: string, criarTickets: boolean) => Promise<unknown>;
     enviarParaConversa: (ficheiro: Blob, nome: string, aoProgresso?: (fracao: number) => void, sinal?: AbortSignal) => Promise<Ficheiro>;
@@ -182,6 +176,12 @@ export declare function criarApi(base: string): {
     }>;
     decisoes: () => Promise<{
         decisoes: MensagemNaConversaMube[];
+    }>;
+    entregas: () => Promise<{
+        entregas: EntregaMube[];
+    }>;
+    reunioes: () => Promise<{
+        reunioes: ReuniaoMube[];
     }>;
     pesquisar: (q: string) => Promise<{
         resultados: MensagemNaConversaMube[];

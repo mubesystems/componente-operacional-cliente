@@ -226,7 +226,8 @@ export function criarRotasMube(config) {
         // A primeira vez: espera pela declaração, senão a plataforma ainda diz que estão desligadas.
         await ativar();
         // v0.10.0: `gestor` vai com quem age (a plataforma confia no software, como no `id`): só serve para gerir os grupos.
-        const gestor = Boolean(quem.gestor);
+        // v0.11.0: com `grupos`, o software separa quem gere os grupos de quem gere os acessos.
+        const gestor = quem.grupos ?? Boolean(quem.gestor);
         const utilizador = { id: quem.id, nome: quem.nome ?? null, email: quem.email ?? null, fotoUrl: quem.fotoUrl ?? null, gestor };
         const doPedido = async () => (await request.json().catch(() => ({})));
         const quemNoUrl = `utilizador=${encodeURIComponent(quem.id)}`;
@@ -236,6 +237,9 @@ export function criarRotasMube(config) {
             return json(await naPlataforma("GET", `/conversas/gestao?${quemNoUrl}${gestor ? "&gestor=1" : ""}`));
         }
         if (partes[1] === "gestao" && partes.length === 2 && metodo === "PUT") {
+            // Quem está no grupo geral é da gestão, não de quem só cria grupos.
+            if (!quem.gestor)
+                throw new Falha(403, "sem_permissao", "Só a gestão escolhe quem está no grupo geral.");
             const { pessoa, decisor } = await doPedido();
             return json(await naPlataforma("PUT", "/conversas/gestao", { utilizador, pessoa, decisor }));
         }
@@ -683,6 +687,18 @@ export function criarRotasMube(config) {
             const segmentos = caminho.split("/");
             if (segmentos[0] === "conversas" || segmentos[0] === "equipa-mube")
                 return await rotaDeConversas(request, metodo, segmentos, quem);
+            // v0.11.0: as reuniões da equipa com a Mube e as entregas, a quem o software as abre. Sem cópia; não pedem o suporte.
+            if (metodo === "GET" && caminho === "reunioes") {
+                if (!(quem.reunioes ?? gestor))
+                    throw new Falha(403, "sem_permissao", "Não tem acesso às reuniões com a Mube.");
+                await ativar();
+                return json(await naPlataforma("GET", `/reunioes?utilizador=${encodeURIComponent(quem.id)}&gestor=1`));
+            }
+            if (metodo === "GET" && caminho === "entregas") {
+                if (!(quem.entregas ?? gestor))
+                    throw new Falha(403, "sem_permissao", "Não tem acesso às entregas deste projeto.");
+                return json(await naPlataforma("GET", "/entregas"));
+            }
             const utilizador = { id: quem.id, nome: quem.nome ?? null, email: quem.email ?? null, fotoUrl: quem.fotoUrl ?? null };
             const corpo = async () => ({ ...(await request.json().catch(() => ({}))), utilizador });
             // v0.7.0, `relatosAbertos`: quem não está liberado também reporta (e envia

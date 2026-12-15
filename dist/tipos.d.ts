@@ -204,9 +204,18 @@ export interface Utilizador {
     sugestoes?: boolean;
     /** Gere os acessos ao suporte (vê o separador "Acessos"). */
     gestor?: boolean;
+    /**
+     * v0.11.0: cria e gere os grupos com a Mube. Sem este campo, vale o `gestor`.
+     * Marcar quem está no grupo geral continua só do `gestor`.
+     */
+    grupos?: boolean;
+    /** v0.11.0: vê as entregas do projeto (`GET entregas`). Sem este campo, vale o `gestor`. */
+    entregas?: boolean;
+    /** v0.11.0: vê todas as reuniões da equipa com a Mube (`GET reunioes`). Sem este campo, vale o `gestor`. */
+    reunioes?: boolean;
 }
 /** Alguém da equipa do software do cliente, para o gestor escolher quem tem acesso. */
-export type PessoaDaEquipa = Omit<Utilizador, "liberado" | "drive" | "credenciais" | "sugestoes" | "gestor">;
+export type PessoaDaEquipa = Omit<Utilizador, "liberado" | "drive" | "credenciais" | "sugestoes" | "gestor" | "grupos" | "entregas" | "reunioes">;
 /** Quem tem acesso ao suporte e se vê a Drive e as credenciais (só valem com o suporte). */
 export interface Liberado {
     id: string;
@@ -368,6 +377,21 @@ export interface TicketDaMensagemMube {
     /** Esta mensagem criou o ticket (não se desliga). */
     origem: boolean;
 }
+/** v0.9.0: um ticket ligado a mensagens de uma conversa. Os campos opcionais chegam desde a v0.11.0. */
+export interface TicketDaConversaMube {
+    numero: number;
+    codigo: string;
+    titulo: string;
+    estado: Estado | string;
+    estado_rotulo: string;
+    prioridade?: {
+        valor: string;
+        rotulo: string;
+    } | null;
+    prazo?: string | null;
+    criado_em?: string;
+    atualizado_em?: string;
+}
 /** O impacto de um problema, ao criar o ticket. */
 export type ImpactoMube = "impede" | "contorno" | "incomoda" | "cosmetico";
 export interface MensagemMube {
@@ -428,4 +452,59 @@ export interface EventoDeMensagem {
 export interface EventoDeConversa {
     acao: "criada" | "participantes" | "titulo" | "arquivada";
     conversa: ConversaMube;
+}
+export type EstadoDaEntregaMube = "por_comecar" | "em_curso" | "entregue";
+/** Uma entrega acordada com a Mube. A Mube escolhe o que mostra em cada uma: o que não mostra vem a null. A data vem sempre. */
+export interface EntregaMube {
+    id: string;
+    titulo: string | null;
+    descricao: string | null;
+    /** AAAA-MM-DD. */
+    data_inicio: string | null;
+    /** AAAA-MM-DD: a data acordada (uma entrega sem data não é publicada). */
+    data_prevista: string;
+    entregue_em: string | null;
+    estado: EstadoDaEntregaMube;
+    estado_rotulo: string;
+    progresso: {
+        feitos: number;
+        total: number;
+    } | null;
+    /** Os tickets (abrem-se no suporte) e as tarefas da Mube (só se leem), sem os encerrados. */
+    itens: {
+        tipo: "ticket" | "tarefa";
+        numero: number;
+        codigo: string;
+        titulo: string;
+        estado: string;
+        estado_rotulo: string;
+    }[] | null;
+}
+/** Uma reunião com a Mube em que esteve alguém da equipa. */
+export interface ReuniaoMube {
+    id: string;
+    titulo: string;
+    inicio: string;
+    fim: string | null;
+    local: string | null;
+    meet_link: string | null;
+    /** Quem pede foi convidado (falso: vê-a por ser da gestão). */
+    convidado: boolean;
+    /** A resposta ao convite: accepted · declined · tentative · pending. */
+    resposta: string | null;
+    /** `id`: o id do seu software, só no lado `cliente`. */
+    pessoas: {
+        id: string | null;
+        nome: string;
+        lado: "mube" | "cliente" | "outro";
+    }[];
+    /** O resumo, depois de a Mube o enviar. */
+    resumo: {
+        texto: string;
+        etapas: {
+            texto: string;
+            quem: string | null;
+            ate: string | null;
+        }[];
+    } | null;
 }

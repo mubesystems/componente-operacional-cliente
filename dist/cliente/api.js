@@ -117,6 +117,9 @@ export function criarApi(base) {
         destacar: (conversaId, mensagemId, tipo, ligado) => pedir("PUT", `conversas/${conversaId}/mensagens/${mensagemId}/destaque`, { tipo, ligado }),
         destaques: (conversaId) => pedir("GET", `conversas/${conversaId}/destaques`),
         decisoes: () => pedir("GET", "conversas/decisoes"),
+        // v0.11.0
+        entregas: () => pedir("GET", "entregas"),
+        reunioes: () => pedir("GET", "reunioes"),
         pesquisar: (q) => pedir("GET", `conversas/pesquisa?q=${encodeURIComponent(q)}`),
     };
 }

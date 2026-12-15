@@ -60,6 +60,7 @@ export declare function useNaoLidosMube({ base }?: {
 }): {
     ativo: boolean | null;
     naoLidos: number;
+    conversas: number;
 };
 /**
  * Uma conversa aberta: as mensagens (da mais antiga para a mais recente),
@@ -94,13 +95,7 @@ export declare function useMensagensMube(conversaId: string | null, { base }?: {
         codigo: string;
     }>;
     desligarTicket: (mensagemId: string) => Promise<void>;
-    ticketsDaConversa: () => Promise<{
-        numero: number;
-        codigo: string;
-        titulo: string;
-        estado: string;
-        estado_rotulo: string;
-    }[]>;
+    ticketsDaConversa: () => Promise<import(".").TicketDaConversaMube[]>;
     sugerirTicket: (mensagemIds: string[]) => Promise<SugestaoDoTicketMube | null>;
     aceitarTicket: (numero: number) => Promise<void>;
     recusarTicket: (numero: number, motivo: string, ficheiros?: string[]) => Promise<void>;
