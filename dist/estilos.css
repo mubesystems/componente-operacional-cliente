@@ -1996,11 +1996,6 @@
     outline-style: none;
   }
 }
-.mube\:active\:bg-muted {
-  &:active {
-    background-color: var(--muted);
-  }
-}
 .mube\:disabled\:cursor-default {
   &:disabled {
     cursor: default;
@@ -2035,6 +2030,31 @@
 .mube\:max-md\:hidden {
   @media (width < 48rem) {
     display: none;
+  }
+}
+.mube\:max-md\:min-w-\[84\%\] {
+  @media (width < 48rem) {
+    min-width: 84%;
+  }
+}
+.mube\:max-md\:snap-x {
+  @media (width < 48rem) {
+    scroll-snap-type: x var(--tw-scroll-snap-strictness);
+  }
+}
+.mube\:max-md\:snap-mandatory {
+  @media (width < 48rem) {
+    --tw-scroll-snap-strictness: mandatory;
+  }
+}
+.mube\:max-md\:snap-start {
+  @media (width < 48rem) {
+    scroll-snap-align: start;
+  }
+}
+.mube\:max-md\:scroll-px-4 {
+  @media (width < 48rem) {
+    scroll-padding-inline: calc(var(--mube-spacing) * 4);
   }
 }
 .mube\:sm\:grid-cols-2 {
@@ -3045,6 +3065,11 @@
   inherits: false;
   initial-value: 1;
 }
+@property --tw-scroll-snap-strictness {
+  syntax: "*";
+  inherits: false;
+  initial-value: proximity;
+}
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -3090,6 +3115,7 @@
       --tw-scale-x: 1;
       --tw-scale-y: 1;
       --tw-scale-z: 1;
+      --tw-scroll-snap-strictness: proximity;
     }
   }
 }

@@ -528,6 +528,11 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.11.0 para a 0.11.1
+
+- **Sem SQL novo.**
+- No telemóvel, os tickets aparecem no quadro por fases (passa-se para o lado), e não em lista.
+
 ### Da 0.10.0 para a 0.11.0
 
 - **Sem SQL novo.**
