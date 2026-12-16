@@ -237,7 +237,9 @@ export function criarRotasMube(config) {
         if (!config.aoMudarConversas)
             return;
         try {
-            await config.aoMudarConversas(conversaId, [...new Set(ids)]);
+            // v0.15.0: as contas da Mube no software que estão nesta conversa (pelo membro da Mube) também ouvem.
+            const daMube = await contasDaMubeNaConversa(conversaId);
+            await config.aoMudarConversas(conversaId, [...new Set([...ids, ...daMube])]);
         }
         catch (e) {
             registar("aoMudarConversas", e);
@@ -270,6 +272,41 @@ export function criarRotasMube(config) {
         contasDaMube = new Set(Array.isArray(guardadas) ? guardadas.filter((x) => typeof x === "string") : []);
         return contasDaMube;
     }
+    // v0.15.0: de que membro da Mube é cada uma dessas contas (id no software → id da pessoa).
+    // Pelas conversas, a conta fala como o próprio membro da Mube (o nome e a marca da Mube),
+    // nos grupos em que ele está; o resto (tickets, gerir os grupos) faz-se no Operacional.
+    let pessoasDasContas = null;
+    async function lerPessoasDasContas() {
+        if (pessoasDasContas)
+            return pessoasDasContas;
+        const guardadas = await armazem.lerEstado?.("contas_da_mube_pessoas").catch(() => null);
+        const obj = guardadas && typeof guardadas === "object" && !Array.isArray(guardadas) ? guardadas : {};
+        pessoasDasContas = new Map(Object.entries(obj).filter((e) => typeof e[1] === "string"));
+        return pessoasDasContas;
+    }
+    /** O membro da Mube desta conta do software (ou null). */
+    async function pessoaDaMubeDaConta(id) {
+        if (!(await lerContasDaMube()).has(id))
+            return null;
+        return (await lerPessoasDasContas()).get(id) ?? null;
+    }
+    /** As contas da Mube no software cujo membro está nesta conversa (pela cópia). */
+    async function contasDaMubeNaConversa(conversaId) {
+        const pessoas = await lerPessoasDasContas().catch(() => new Map());
+        if (!pessoas.size)
+            return [];
+        let c = null;
+        try {
+            c = await copiaDeConversas().conversa(conversaId);
+        }
+        catch {
+            return [];
+        }
+        if (!c)
+            return [];
+        const naConversa = new Set([...(c.membros_mube ?? []).map((m) => m.id), ...(c.pessoa_mube ? [c.pessoa_mube.id] : [])]);
+        return [...pessoas].filter(([, pessoa]) => naConversa.has(pessoa)).map(([conta]) => conta);
+    }
     /** A equipa do software sem as contas da Mube: é esta que os Acessos e as conversas usam. */
     async function equipaDoCliente() {
         if (!config.equipa)
@@ -289,6 +326,11 @@ export function criarRotasMube(config) {
             contasDaMube = new Set(lista);
             equipaEmCache = null;
             await armazem.gravarEstado?.("contas_da_mube", lista).catch((e) => registar("contas_da_mube", e, "aviso"));
+        }
+        if (r?.da_mube_pessoas && typeof r.da_mube_pessoas === "object" && !Array.isArray(r.da_mube_pessoas)) {
+            const mapa = Object.fromEntries(Object.entries(r.da_mube_pessoas).filter((e) => typeof e[1] === "string"));
+            pessoasDasContas = new Map(Object.entries(mapa));
+            await armazem.gravarEstado?.("contas_da_mube_pessoas", mapa).catch((e) => registar("contas_da_mube_pessoas", e, "aviso"));
         }
     }
     // D5: declara as capacidades e envia a equipa ao arrancar (no primeiro
@@ -458,6 +500,11 @@ export function criarRotasMube(config) {
         if (partes[1] === "por-ler" && partes.length === 2 && metodo === "GET") {
             let lista;
             let porLer;
+            // v0.15.0: a conta de um membro da Mube não está nos participantes da cópia: conta a plataforma.
+            if (await pessoaDaMubeDaConta(quem.id)) {
+                const r = await plataforma("GET", `/conversas?${quemNoUrl}`);
+                return json({ naoLidos: r.conversas.reduce((n, c) => n + (c.por_ler ?? 0), 0), conversas: r.conversas.length, fonte: "plataforma" });
+            }
             try {
                 lista = await copia.conversasDe(quem.id);
                 porLer = await copia.porLer(quem.id, lista.map((c) => c.id));
@@ -790,6 +837,8 @@ export function criarRotasMube(config) {
                     // v0.12.0: vê os tickets (os seus, ou todos com `todos`).
                     tickets: veTickets,
                     todos: veTodos,
+                    // v0.15.0: a conta é de um membro da Mube; nas conversas, as mensagens dele são as «minhas».
+                    pessoaDaMube: quem && config.conversas ? await pessoaDaMubeDaConta(quem.id).catch(() => null) : null,
                 });
             }
             if (!quem)

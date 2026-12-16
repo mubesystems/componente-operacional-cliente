@@ -39,8 +39,13 @@ export function previaDaConversaMube(c) {
 export const porLerDaConversaMube = (c) => c.por_ler ?? 0;
 /** Ainda aceita mensagens. Uma TaskForce arquivada fica só para leitura. */
 export const aceitaMensagens = (c) => !c?.arquivada;
-/** A mensagem é da pessoa com sessão (só essas se editam e apagam). */
-export function eMinha(m, utilizadorId) {
+/**
+ * A mensagem é da pessoa com sessão (só essas se editam e apagam). Na conta de um
+ * membro da Mube (v0.15.0, `pessoaDaMube`), são as escritas por ele, com a marca da Mube.
+ */
+export function eMinha(m, utilizadorId, pessoaDaMube) {
+    if (pessoaDaMube)
+        return m.autor.tipo === "mube" && m.autor.id === pessoaDaMube;
     return m.autor.tipo === "cliente" && m.autor.id === utilizadorId;
 }
 /**
@@ -287,4 +292,28 @@ export function imagensDoColar(dados, agora = new Date()) {
         const nome = `imagem-colada-${d}-${m}-${a}-${h}-${min}${imagens.length > 1 ? `-${i + 1}` : ""}.${ext}`;
         return new File([f], nome, { type: f.type });
     });
+}
+/**
+ * v0.15.0: o ícone de um grupo, pelo nome (o geral fica com o logótipo da Mube).
+ * Só nomes de ícones que o pacote traz; um nome que não se reconhece fica com as pessoas.
+ */
+const ICONES_DOS_GRUPOS = [
+    [/marketing|redes sociais|comunica|publicidade|anuncio|campanha/, "Megafone"],
+    [/recrut|recursos humanos|\brh\b|contrata/, "User check"],
+    [/process|juridic|legal|escritura|documenta/, "Juridico"],
+    [/financ|fatura|contabil|pagamento|tesouraria/, "Financeiro"],
+    [/\bcrm\b|lead|vendas|comercial|cliente/, "Objetivo"],
+    [/\bbot\b|robo|assistente|\bia\b|inteligencia artificial|automa/, "Robo"],
+    [/imov|angaria|casa/, "Home"],
+    [/suporte|tecnic|\bbug|erro/, "Suporte"],
+    [/\bsite\b|website|\bweb\b/, "Globo"],
+];
+export function iconeDoGrupo(c) {
+    if (c.tipo !== "taskforce")
+        return null;
+    const t = (c.titulo ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    return ICONES_DOS_GRUPOS.find(([re]) => re.test(t))?.[1] ?? "Users";
 }

@@ -49,7 +49,7 @@ A chave mostra-se **uma vez** ao ser criada. Guarda-a já nas variáveis do proj
 ### 3.1 O pacote
 
 ```bash
-pnpm add github:mubesystems/componente-operacional-cliente#v0.14.1
+pnpm add github:mubesystems/componente-operacional-cliente#v0.15.0
 ```
 
 Usa sempre a **última tag** do repositório ([lista de versões](https://github.com/mubesystems/componente-operacional-cliente/tags)). Não é preciso `.npmrc` nem token.
@@ -556,6 +556,12 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 2. `pnpm add github:mubesystems/componente-operacional-cliente#v<versão>`.
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
+
+### Da 0.14.1 para a 0.15.0
+
+- **Sem SQL novo.** Pede o Operacional com a mesma versão (o `PUT /equipa` passa a dizer de que membro da Mube é cada conta).
+- **A conta de um membro da Mube entra nos grupos como ele:** uma conta do software marcada como da Mube (pelo e-mail ou no Operacional) já não fica de fora das conversas. Vê o grupo geral e as TaskForces em que esse membro está, e escreve com o nome e a marca da Mube — nunca aparece duas vezes. Os tickets, a gestão dos grupos e as conversas individuais continuam no Operacional. Nada a mudar no software: a sessão traz `pessoaDaMube` e o `ConversasMube` trata do resto.
+- **Ícones dos grupos:** cada TaskForce leva o ícone do assunto pelo nome (Marketing, Recrutamento, Processual, Financeiro, CRM, Bot, Imóveis, Suporte, Site), com o logótipo da Mube no canto; o geral fica com o logótipo.
 
 ### Da 0.14.0 para a 0.14.1
 

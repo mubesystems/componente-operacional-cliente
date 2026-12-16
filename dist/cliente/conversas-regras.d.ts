@@ -19,8 +19,11 @@ export declare function previaDaConversaMube(c: Pick<ConversaMube, "tipo" | "ult
 export declare const porLerDaConversaMube: (c: Pick<ConversaMube, "por_ler">) => number;
 /** Ainda aceita mensagens. Uma TaskForce arquivada fica só para leitura. */
 export declare const aceitaMensagens: (c: Pick<ConversaMube, "arquivada"> | null | undefined) => boolean;
-/** A mensagem é da pessoa com sessão (só essas se editam e apagam). */
-export declare function eMinha(m: Pick<MensagemMube, "autor">, utilizadorId: string): boolean;
+/**
+ * A mensagem é da pessoa com sessão (só essas se editam e apagam). Na conta de um
+ * membro da Mube (v0.15.0, `pessoaDaMube`), são as escritas por ele, com a marca da Mube.
+ */
+export declare function eMinha(m: Pick<MensagemMube, "autor">, utilizadorId: string, pessoaDaMube?: string | null): boolean;
 /**
  * O Markdown das mensagens com uma quebra simples a contar como quebra (como
  * no Operacional e no componente): fora dos blocos de código, cada `\n` sozinho
@@ -160,4 +163,10 @@ export declare function agruparFio<M extends Pick<MensagemMube, "id" | "criada_e
 }[];
 /** Colar só imagens (um print) anexa-as; com texto (Word, Excel, Outlook), cola-se o texto. */
 export declare function imagensDoColar(dados: Pick<DataTransfer, "types" | "files"> | null, agora?: Date): File[];
+/**
+ * v0.15.0: o ícone de um grupo, pelo nome (o geral fica com o logótipo da Mube).
+ * Só nomes de ícones que o pacote traz; um nome que não se reconhece fica com as pessoas.
+ */
+declare const ICONES_DOS_GRUPOS: [RegExp, "Megafone" | "User check" | "Juridico" | "Financeiro" | "Objetivo" | "Robo" | "Home" | "Suporte" | "Globo"][];
+export declare function iconeDoGrupo(c: Pick<ConversaMube, "tipo" | "titulo">): (typeof ICONES_DOS_GRUPOS)[number][1] | "Users" | null;
 export {};

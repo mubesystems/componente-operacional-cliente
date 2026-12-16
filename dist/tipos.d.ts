@@ -254,6 +254,11 @@ export interface Sessao {
     tickets?: boolean;
     /** v0.12.0: vê os tickets e as sugestões de toda a equipa; sem isto, só os seus. */
     todos?: boolean;
+    /**
+     * v0.15.0: a conta é de um membro da Mube (o id dele). Nas conversas fala como ele:
+     * as mensagens com esse autor da Mube são as «minhas». Null numa pessoa do cliente.
+     */
+    pessoaDaMube?: string | null;
 }
 export type EstadoDoTour = "concluido" | "dispensado";
 export interface Acessos {
