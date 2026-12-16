@@ -165,6 +165,12 @@ acessos, e há dois hooks novos: `useEntregasMube()` (as entregas publicadas pel
 Mube, com a data e o que ela escolheu mostrar) e `useReunioesMube()` (as reuniões
 da equipa com a Mube), por omissão só para o `gestor`.
 
+Desde a 0.14, o ecrã vem pronto: `<ConversasMube />` (lista, conversa, tickets,
+avisos, fixadas, pesquisa, informação do grupo e grupos da gestão), igual em
+todos os softwares; os hooks continuam para quem queira o seu desenho. E a
+Mube sabe quais das contas da `equipa()` são dela: o pacote deixa-as fora de
+Acessos e do suporte, sem nada a configurar no software.
+
 ### 8. Sugestões, relatos abertos e avisar quem reportou (opcional, desde a 0.7)
 
 As sugestões têm secção própria no Suporte (desde a 0.8), para quem tiver a

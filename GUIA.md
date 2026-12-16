@@ -49,7 +49,7 @@ A chave mostra-se **uma vez** ao ser criada. Guarda-a já nas variáveis do proj
 ### 3.1 O pacote
 
 ```bash
-pnpm add github:mubesystems/componente-operacional-cliente#v0.13.0
+pnpm add github:mubesystems/componente-operacional-cliente#v0.14.0
 ```
 
 Usa sempre a **última tag** do repositório ([lista de versões](https://github.com/mubesystems/componente-operacional-cliente/tags)). Não é preciso `.npmrc` nem token.
@@ -322,6 +322,31 @@ O que o software desenha:
 
 Sem SQL novo. `pode_gerir` é de quem pede e não vai para a cópia.
 
+#### O ecrã pronto: `ConversasMube` (desde a 0.14)
+
+Até à 0.13 o pacote dava só os hooks e cada software desenhava o seu chat. Desde a 0.14 há o ecrã inteiro, igual em todos os softwares: a lista (grupos e membros da Mube, com pesquisa), a conversa (respostas, anexos, colar imagens, notas de voz, emojis, editar e apagar), os tickets a partir das mensagens, os avisos com «Está resolvido» / «Ainda não está», as fixadas e decisões, a pesquisa nas conversas, a informação do grupo (pessoas e quadro dos tickets) e os grupos da gestão. No telemóvel, a lista e a conversa alternam.
+
+```tsx
+"use client"
+import { ConversasMube } from "@mubesystems/componente-operacional"
+import "@mubesystems/componente-operacional/estilos.css"
+
+export default function Conversas() {
+  const router = useRouter()
+  return (
+    <ConversasMube
+      className="h-full"            // o ecrã ocupa a altura do pai
+      tema="auto"                    // segue a classe `dark` do <html>
+      aoAbrirTicket={(n) => router.push(`/suporte?ticket=${n}`)}   // opcional; só aparece a quem vê os tickets de todos
+      aoAbrirConversa={(id) => {}}   // opcional: id ao abrir, null ao voltar (ex.: esconder o menu do software no telemóvel)
+      novoGrupoDaEquipa={() => {}}   // opcional: «Novo grupo» › «Só da equipa», para o chat do próprio software
+    />
+  )
+}
+```
+
+As rotas são as do §3.4 (`base="/api/mube"` por omissão). O sinal de tempo real (`recarregarConversasMube`) continua a valer. Os hooks continuam exportados, para quem queira o seu próprio desenho.
+
 ### 3.9 Sugestões, relatos abertos e avisar quem reportou (opcional)
 
 **1. Sugestões (desde a 0.8).** As sugestões têm secção própria no Suporte: um quadro com as colunas Recebida, Vamos fazer, Feita e Não avançou, e cada uma abre numa folha lateral com a resposta da Mube. Não são tickets. Quem gere o software escolhe em **Acessos** quem vê a secção: é uma permissão à parte do suporte. Quem a tem vê e acompanha as sugestões de toda a equipa e pode enviar novas.
@@ -531,6 +556,13 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 2. `pnpm add github:mubesystems/componente-operacional-cliente#v<versão>`.
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
+
+### Da 0.13.0 para a 0.14.0
+
+- **Sem SQL novo.**
+- **`ConversasMube`:** o ecrã das conversas com a Mube, pronto (§3.8). Um software que tinha o seu próprio chat pode trocá-lo por este e apagar o seu.
+- **As contas da Mube no software:** a `equipa()` continua a mandar toda a gente; a Mube sabe quais dessas contas são dela (pelo e-mail, ou marcadas no Operacional — uma vez, vale em todos os projetos) e o pacote deixa-as fora de Acessos, das conversas como pessoas da equipa e do suporte. Um software que escondia as contas da Mube na `equipa()` (por e-mail ou por uma lista própria) pode deixar de o fazer.
+- **`GravadorDeAudio` com `autoIniciar`:** começa a gravar logo que aparece.
 
 ### Da 0.12.0 para a 0.13.0
 

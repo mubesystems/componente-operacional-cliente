@@ -79,4 +79,50 @@ export declare function tamanho(bytes: number): string;
 export declare function Camada({ children }: {
     children: ReactNode;
 }): import("react/jsx-runtime").JSX.Element;
+/**
+ * Um painel preso a um botão (o menu de uma mensagem, «Quem cria tickets», a
+ * pesquisa): por portal dentro do `.mube-c` de onde saiu, por baixo do botão ou,
+ * sem espaço, por cima; sempre dentro do ecrã. Fecha com Esc e ao tocar fora.
+ */
+export declare function Flutuante({ gatilho, children, alinhar, className, papel, aoMudar, }: {
+    gatilho: (p: {
+        alternar: (e: React.MouseEvent<HTMLElement>) => void;
+        aberto: boolean;
+    }) => ReactNode;
+    children: ReactNode | ((fechar: () => void) => ReactNode);
+    alinhar?: "inicio" | "fim";
+    className?: string;
+    papel?: "dialog" | "menu";
+    aoMudar?: (aberto: boolean) => void;
+}): import("react/jsx-runtime").JSX.Element;
+export type ItemDoMenu = {
+    icone: NomeDoIcone;
+    rotulo: string;
+    aoEscolher: () => void;
+    perigo?: boolean;
+} | "separador" | null | false | undefined;
+/** O botão «⋯» (ou outro) com a lista de ações. Os itens vazios não aparecem; os separadores só entre itens. */
+export declare function Menu({ itens, rotulo, icone, alinhar, className, aoMudar, }: {
+    itens: ItemDoMenu[];
+    rotulo: string;
+    icone?: NomeDoIcone;
+    alinhar?: "inicio" | "fim";
+    className?: string;
+    aoMudar?: (aberto: boolean) => void;
+}): import("react/jsx-runtime").JSX.Element | null;
+export declare const iniciais: (nome: string | null | undefined) => string;
+/** A fotografia de uma pessoa ou as iniciais. */
+export declare function Avatar({ nome, foto, tamanho, className }: {
+    nome: string | null | undefined;
+    foto?: string | null;
+    tamanho?: number;
+    className?: string;
+}): import("react/jsx-runtime").JSX.Element;
+/** Uma caixa de escolha. */
+export declare function Caixa({ marcada, aoMudar, desligada, rotulo }: {
+    marcada: boolean;
+    aoMudar: (v: boolean) => void;
+    desligada?: boolean;
+    rotulo?: string;
+}): import("react/jsx-runtime").JSX.Element;
 export {};

@@ -1,6 +1,6 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ICONES } from "../gerado/icones.js";
 export function Icone({ nome, tamanho = 16, className = "", rotulo }) {
@@ -133,4 +133,111 @@ export function Camada({ children }) {
                         setClasse(origem.className);
                 } }), classe !== null &&
                 createPortal(_jsx("div", { className: classe, style: { colorScheme: classe.includes("mube-escuro") ? "dark" : "light" }, children: children }), document.body)] }));
+}
+// ─── Flutuante, menu, avatar e caixa (v0.14.0, para o ecrã das conversas) ────
+/**
+ * Um painel preso a um botão (o menu de uma mensagem, «Quem cria tickets», a
+ * pesquisa): por portal dentro do `.mube-c` de onde saiu, por baixo do botão ou,
+ * sem espaço, por cima; sempre dentro do ecrã. Fecha com Esc e ao tocar fora.
+ */
+export function Flutuante({ gatilho, children, alinhar = "fim", className = "", papel = "dialog", aoMudar, }) {
+    const [ancora, setAncora] = useState(null);
+    const painel = useRef(null);
+    const fechar = () => {
+        setAncora(null);
+        aoMudar?.(false);
+    };
+    useLayoutEffect(() => {
+        const el = painel.current;
+        if (!ancora || !el)
+            return;
+        const r = ancora.el.getBoundingClientRect();
+        const p = el.getBoundingClientRect();
+        let left = alinhar === "fim" ? r.right - p.width : r.left;
+        left = Math.max(8, Math.min(left, window.innerWidth - p.width - 8));
+        let top = r.bottom + 4;
+        if (top + p.height > window.innerHeight - 8 && r.top - p.height - 4 > 8)
+            top = r.top - p.height - 4;
+        top = Math.max(8, Math.min(top, window.innerHeight - p.height - 8));
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.visibility = "visible";
+    });
+    // O `autoFocus` corre com o painel ainda escondido (por posicionar), e aí não pega.
+    useEffect(() => {
+        if (ancora)
+            painel.current?.querySelector("[data-foco]")?.focus();
+    }, [ancora]);
+    useEffect(() => {
+        if (!ancora)
+            return;
+        const fora = (e) => {
+            const alvo = e.target;
+            if (painel.current?.contains(alvo) || ancora.el.contains(alvo))
+                return;
+            setAncora(null);
+            aoMudar?.(false);
+        };
+        const tecla = (e) => {
+            if (e.key !== "Escape")
+                return;
+            e.stopPropagation();
+            setAncora(null);
+            aoMudar?.(false);
+        };
+        const redimensionar = () => {
+            // O teclado do telemóvel também redimensiona: quem está a escrever no painel fica com ele.
+            if (painel.current?.contains(document.activeElement))
+                return;
+            setAncora(null);
+            aoMudar?.(false);
+        };
+        document.addEventListener("mousedown", fora);
+        document.addEventListener("touchstart", fora);
+        document.addEventListener("keydown", tecla, true);
+        window.addEventListener("resize", redimensionar);
+        return () => {
+            document.removeEventListener("mousedown", fora);
+            document.removeEventListener("touchstart", fora);
+            document.removeEventListener("keydown", tecla, true);
+            window.removeEventListener("resize", redimensionar);
+        };
+    }, [ancora, aoMudar]);
+    const alternar = (e) => {
+        e.stopPropagation();
+        if (ancora)
+            return fechar();
+        const raiz = e.currentTarget.closest(".mube-c");
+        if (!raiz)
+            return;
+        setAncora({ el: e.currentTarget, raiz });
+        aoMudar?.(true);
+    };
+    return (_jsxs(_Fragment, { children: [gatilho({ alternar, aberto: Boolean(ancora) }), ancora &&
+                createPortal(_jsx("div", { ref: painel, role: papel, style: { visibility: "hidden", left: 0, top: 0 }, onClick: (e) => e.stopPropagation(), className: `mube:fixed mube:z-[2147483003] mube:flex mube:max-h-[min(480px,80dvh)] mube:flex-col mube:overflow-y-auto mube:rounded-xl mube:border mube:border-border mube:bg-popover mube:text-popover-foreground mube:shadow-soft-5 mube:animar-entrar ${className}`, children: typeof children === "function" ? children(fechar) : children }), ancora.raiz)] }));
+}
+/** O botão «⋯» (ou outro) com a lista de ações. Os itens vazios não aparecem; os separadores só entre itens. */
+export function Menu({ itens, rotulo, icone = "More", alinhar = "fim", className = "", aoMudar, }) {
+    const limpos = itens.filter(Boolean);
+    const finais = limpos.filter((it, i) => it !== "separador" || (i > 0 && i < limpos.length - 1 && limpos[i - 1] !== "separador"));
+    if (!finais.some((i) => i !== "separador"))
+        return null;
+    return (_jsx(Flutuante, { papel: "menu", alinhar: alinhar, className: "mube:min-w-52 mube:p-1", aoMudar: aoMudar, gatilho: ({ alternar, aberto }) => (_jsx("button", { type: "button", "aria-label": rotulo, title: rotulo, "aria-expanded": aberto, "aria-haspopup": "menu", onClick: alternar, className: `mube:flex mube:size-7 mube:items-center mube:justify-center mube:rounded-full mube:text-muted-foreground mube:transition-colors mube:hover:bg-muted mube:hover:text-foreground ${aberto ? "mube:bg-muted mube:text-foreground" : ""} ${className}`, children: _jsx(Icone, { nome: icone }) })), children: (fechar) => finais.map((it, i) => it === "separador" ? (_jsx("hr", { className: "mube:my-1 mube:border-border" }, `s${i}`)) : (_jsxs("button", { type: "button", role: "menuitem", onClick: () => {
+                fechar();
+                it.aoEscolher();
+            }, className: `mube:flex mube:w-full mube:items-center mube:gap-2.5 mube:rounded-lg mube:px-2.5 mube:py-1.5 mube:text-left mube:text-body-sm ${it.perigo ? "mube:text-destructive mube:hover:bg-destructive/10" : "mube:text-foreground mube:hover:bg-muted"}`, children: [_jsx(Icone, { nome: it.icone }), it.rotulo] }, it.rotulo))) }));
+}
+export const iniciais = (nome) => (nome ?? "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("") || "?";
+/** A fotografia de uma pessoa ou as iniciais. */
+export function Avatar({ nome, foto, tamanho = 32, className = "" }) {
+    return (_jsx("span", { "aria-hidden": true, style: { width: tamanho, height: tamanho, fontSize: Math.max(9, Math.round(tamanho * 0.36)) }, className: `mube:flex mube:shrink-0 mube:items-center mube:justify-center mube:overflow-hidden mube:rounded-full mube:bg-muted mube:font-semibold mube:text-muted-foreground ${className}`, children: foto ? _jsx("img", { src: foto, alt: "", className: "mube:size-full mube:object-cover" }) : iniciais(nome) }));
+}
+/** Uma caixa de escolha. */
+export function Caixa({ marcada, aoMudar, desligada, rotulo }) {
+    return (_jsx("input", { type: "checkbox", checked: marcada, disabled: desligada, "aria-label": rotulo, onChange: (e) => aoMudar(e.target.checked), onClick: (e) => e.stopPropagation(), className: "mube:size-4 mube:shrink-0 mube:cursor-pointer mube:accent-primary mube:disabled:cursor-not-allowed mube:disabled:opacity-50" }));
 }

@@ -95,7 +95,7 @@ function AudioGravado({ url, onda, segundos, aoRegravar, aoRetirar }) {
  * fim, o áudio com a onda, para ouvir, regravar ou retirar. `aoEstado` diz a
  * quem usa que está a gravar (o formulário esconde o texto e trava o envio).
  */
-export function GravadorDeAudio({ aoGravar, gravado, aoRetirar, aoEstado, }) {
+export function GravadorDeAudio({ aoGravar, gravado, aoRetirar, aoEstado, autoIniciar = false, }) {
     const [estado, setEstado] = useState("parado");
     const [segundos, setSegundos] = useState(0);
     const [volume, setVolume] = useState(0);
@@ -128,6 +128,14 @@ export function GravadorDeAudio({ aoGravar, gravado, aoRetirar, aoEstado, }) {
         if (gravador.current?.state === "recording")
             gravador.current.stop();
         fluxo.current?.getTracks().forEach((t) => t.stop());
+    }, []);
+    const iniciado = useRef(false);
+    useEffect(() => {
+        if (!autoIniciar || iniciado.current)
+            return;
+        iniciado.current = true;
+        void gravar();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao aparecer
     }, []);
     function ouvirVolume(stream) {
         try {

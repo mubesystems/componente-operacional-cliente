@@ -198,7 +198,7 @@ export function criarRotasMube(config) {
             const atuais = await armazem.liberados();
             if (atuais.some((l) => l.id === quem.id))
                 return;
-            const equipa = config.equipa ? new Map((await config.equipa()).map((p) => [p.id, p])) : null;
+            const equipa = config.equipa ? new Map((await equipaDoCliente()).map((p) => [p.id, p])) : null;
             // Com a equipa do software, quem já não está nela sai da lista (como em Acessos).
             if (equipa && !equipa.has(quem.id))
                 throw new Falha(403, "fora_da_equipa", "Não está na equipa deste software.");
@@ -250,7 +250,7 @@ export function criarRotasMube(config) {
             return true;
         if (!equipaEmCache || Date.now() - equipaEmCache.em > 5 * MINUTO_MS) {
             try {
-                equipaEmCache = { ids: new Set((await config.equipa()).map((p) => p.id)), em: Date.now() };
+                equipaEmCache = { ids: new Set((await equipaDoCliente()).map((p) => p.id)), em: Date.now() };
             }
             catch {
                 return true;
@@ -258,11 +258,38 @@ export function criarRotasMube(config) {
         }
         return equipaEmCache.ids.has(id);
     }
+    // v0.14.0: as contas da Mube no software (sabe-o a plataforma: pelo email de um
+    // membro da Mube ou marcadas lá). Nunca contam como pessoas do cliente: ficam
+    // fora dos Acessos e das conversas. Chegam na resposta do `PUT /equipa` e
+    // guardam-se no armazém, para o processo seguinte já as conhecer.
+    let contasDaMube = null;
+    async function lerContasDaMube() {
+        if (contasDaMube)
+            return contasDaMube;
+        const guardadas = await armazem.lerEstado?.("contas_da_mube").catch(() => null);
+        contasDaMube = new Set(Array.isArray(guardadas) ? guardadas.filter((x) => typeof x === "string") : []);
+        return contasDaMube;
+    }
+    /** A equipa do software sem as contas da Mube: é esta que os Acessos e as conversas usam. */
+    async function equipaDoCliente() {
+        if (!config.equipa)
+            return [];
+        const [equipa, mube] = await Promise.all([config.equipa(), lerContasDaMube()]);
+        return mube.size ? equipa.filter((p) => !mube.has(p.id)) : equipa;
+    }
     async function enviarEquipa() {
         if (!config.equipa)
             return;
+        // Vai a equipa toda: é a plataforma que separa as contas da Mube.
         const equipa = await config.equipa();
-        await plataforma("PUT", "/equipa", { utilizadores: equipa.map((p) => ({ id: p.id, nome: p.nome ?? null, email: p.email ?? null, fotoUrl: p.fotoUrl ?? null })) });
+        const r = await plataforma("PUT", "/equipa", { utilizadores: equipa.map((p) => ({ id: p.id, nome: p.nome ?? null, email: p.email ?? null, fotoUrl: p.fotoUrl ?? null })) });
+        // Uma plataforma anterior não manda o campo: fica o que se sabia.
+        if (Array.isArray(r?.da_mube)) {
+            const lista = r.da_mube.filter((x) => typeof x === "string");
+            contasDaMube = new Set(lista);
+            equipaEmCache = null;
+            await armazem.gravarEstado?.("contas_da_mube", lista).catch((e) => registar("contas_da_mube", e, "aviso"));
+        }
     }
     // D5: declara as capacidades e envia a equipa ao arrancar (no primeiro
     // pedido, sem o atrasar) e de hora a hora. Se a plataforma estiver em baixo,
@@ -781,7 +808,7 @@ export function criarRotasMube(config) {
                     throw new Falha(403, "sem_permissao", "Só quem gere o software escolhe os acessos ao suporte.");
                 if (!config.equipa)
                     throw new Falha(501, "equipa_por_configurar", "Falta indicar a equipa do software (opção `equipa`).");
-                const equipa = await config.equipa();
+                const equipa = await equipaDoCliente();
                 if (metodo === "GET") {
                     const escolhas = new Map((await armazem.liberados()).map((l) => [l.id, l]));
                     const veSugestoes = new Set(await armazem.acessosSugestoes());

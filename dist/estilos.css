@@ -6,14 +6,17 @@
   --mube-spacing: 0.25rem;
   --mube-container-xs: 20rem;
   --mube-container-sm: 24rem;
+  --mube-container-md: 28rem;
   --mube-container-4xl: 56rem;
   --mube-font-weight-normal: 400;
   --mube-font-weight-medium: 500;
   --mube-font-weight-semibold: 600;
+  --mube-font-weight-bold: 700;
   --mube-font-weight-extrabold: 800;
   --mube-tracking-wide: 0.025em;
   --mube-tracking-widest: 0.1em;
   --mube-leading-tight: 1.25;
+  --mube-radius-sm: 6px;
   --mube-radius-md: 8px;
   --mube-radius-lg: 10px;
   --mube-radius-xl: 14px;
@@ -21,6 +24,7 @@
   --mube-ease-out: cubic-bezier(0, 0, 0.2, 1);
   --mube-animate-spin: spin 1s linear infinite;
   --mube-animate-ping: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --mube-blur-sm: 8px;
   --mube-default-transition-duration: 150ms;
   --mube-default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   --mube-radius-full: calc(infinity * 1px);
@@ -100,8 +104,14 @@
 .mube-c :where(:focus-visible) {
   outline: none;
 }
+.mube\:pointer-events-auto {
+  pointer-events: auto;
+}
 .mube\:pointer-events-none {
   pointer-events: none;
+}
+.mube\:invisible {
+  visibility: hidden;
 }
 .mube\:sr-only {
   position: absolute;
@@ -123,11 +133,17 @@
 .mube\:relative {
   position: relative;
 }
+.mube\:sticky {
+  position: sticky;
+}
 .mube\:inset-0 {
   inset: calc(var(--mube-spacing) * 0);
 }
 .mube\:inset-3 {
   inset: calc(var(--mube-spacing) * 3);
+}
+.mube\:inset-x-0 {
+  inset-inline: calc(var(--mube-spacing) * 0);
 }
 .mube\:inset-x-3 {
   inset-inline: calc(var(--mube-spacing) * 3);
@@ -165,6 +181,9 @@
 .mube\:top-\[30\%\] {
   top: 30%;
 }
+.mube\:-right-0\.5 {
+  right: calc(var(--mube-spacing) * -0.5);
+}
 .mube\:-right-1 {
   right: calc(var(--mube-spacing) * -1);
 }
@@ -192,6 +211,15 @@
 .mube\:right-5 {
   right: calc(var(--mube-spacing) * 5);
 }
+.mube\:right-full {
+  right: 100%;
+}
+.mube\:-bottom-0\.5 {
+  bottom: calc(var(--mube-spacing) * -0.5);
+}
+.mube\:bottom-3 {
+  bottom: calc(var(--mube-spacing) * 3);
+}
 .mube\:bottom-4 {
   bottom: calc(var(--mube-spacing) * 4);
 }
@@ -200,6 +228,9 @@
 }
 .mube\:bottom-\[calc\(4\.25rem\+env\(safe-area-inset-bottom\)\)\] {
   bottom: calc(4.25rem + env(safe-area-inset-bottom));
+}
+.mube\:bottom-\[calc\(env\(safe-area-inset-bottom\)\+24px\)\] {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
 }
 .mube\:left-0 {
   left: calc(var(--mube-spacing) * 0);
@@ -237,6 +268,9 @@
 .mube\:left-\[calc\(50\%\+6px\)\] {
   left: calc(50% + 6px);
 }
+.mube\:left-full {
+  left: 100%;
+}
 .mube\:z-10 {
   z-index: 10;
 }
@@ -245,6 +279,9 @@
 }
 .mube\:z-30 {
   z-index: 30;
+}
+.mube\:z-\[1\] {
+  z-index: 1;
 }
 .mube\:z-\[2147482999\] {
   z-index: 2147482999;
@@ -261,6 +298,18 @@
 .mube\:z-\[2147483003\] {
   z-index: 2147483003;
 }
+.mube\:z-\[2147483004\] {
+  z-index: 2147483004;
+}
+.mube\:-mx-1\.5 {
+  margin-inline: calc(var(--mube-spacing) * -1.5);
+}
+.mube\:-mx-2 {
+  margin-inline: calc(var(--mube-spacing) * -2);
+}
+.mube\:-mx-5 {
+  margin-inline: calc(var(--mube-spacing) * -5);
+}
 .mube\:mx-3 {
   margin-inline: calc(var(--mube-spacing) * 3);
 }
@@ -272,6 +321,9 @@
 }
 .mube\:mx-px {
   margin-inline: 1px;
+}
+.mube\:my-1 {
+  margin-block: calc(var(--mube-spacing) * 1);
 }
 .mube\:my-2 {
   margin-block: calc(var(--mube-spacing) * 2);
@@ -291,11 +343,17 @@
 .mube\:mt-2\.5 {
   margin-top: calc(var(--mube-spacing) * 2.5);
 }
+.mube\:mt-3 {
+  margin-top: calc(var(--mube-spacing) * 3);
+}
 .mube\:mt-auto {
   margin-top: auto;
 }
 .mube\:mt-px {
   margin-top: 1px;
+}
+.mube\:mr-1 {
+  margin-right: calc(var(--mube-spacing) * 1);
 }
 .mube\:mr-2 {
   margin-right: calc(var(--mube-spacing) * 2);
@@ -303,11 +361,26 @@
 .mube\:mr-auto {
   margin-right: auto;
 }
+.mube\:mb-0\.5 {
+  margin-bottom: calc(var(--mube-spacing) * 0.5);
+}
 .mube\:mb-1 {
   margin-bottom: calc(var(--mube-spacing) * 1);
 }
+.mube\:mb-1\.5 {
+  margin-bottom: calc(var(--mube-spacing) * 1.5);
+}
 .mube\:mb-2 {
   margin-bottom: calc(var(--mube-spacing) * 2);
+}
+.mube\:mb-3 {
+  margin-bottom: calc(var(--mube-spacing) * 3);
+}
+.mube\:mb-4 {
+  margin-bottom: calc(var(--mube-spacing) * 4);
+}
+.mube\:ml-1 {
+  margin-left: calc(var(--mube-spacing) * 1);
 }
 .mube\:ml-auto {
   margin-left: auto;
@@ -317,6 +390,12 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+.mube\:line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 .mube\:block {
   display: block;
@@ -337,9 +416,17 @@
   width: calc(var(--mube-spacing) * 1.5);
   height: calc(var(--mube-spacing) * 1.5);
 }
+.mube\:size-1\/2 {
+  width: calc(1 / 2 * 100%);
+  height: calc(1 / 2 * 100%);
+}
 .mube\:size-2 {
   width: calc(var(--mube-spacing) * 2);
   height: calc(var(--mube-spacing) * 2);
+}
+.mube\:size-2\.5 {
+  width: calc(var(--mube-spacing) * 2.5);
+  height: calc(var(--mube-spacing) * 2.5);
 }
 .mube\:size-3 {
   width: calc(var(--mube-spacing) * 3);
@@ -397,6 +484,10 @@
   width: 34px;
   height: 34px;
 }
+.mube\:size-\[60\%\] {
+  width: 60%;
+  height: 60%;
+}
 .mube\:size-\[72\%\] {
   width: 72%;
   height: 72%;
@@ -422,6 +513,12 @@
 }
 .mube\:h-1\.5 {
   height: calc(var(--mube-spacing) * 1.5);
+}
+.mube\:h-2 {
+  height: calc(var(--mube-spacing) * 2);
+}
+.mube\:h-3 {
+  height: calc(var(--mube-spacing) * 3);
 }
 .mube\:h-4 {
   height: calc(var(--mube-spacing) * 4);
@@ -510,11 +607,23 @@
 .mube\:max-h-48 {
   max-height: calc(var(--mube-spacing) * 48);
 }
+.mube\:max-h-72 {
+  max-height: calc(var(--mube-spacing) * 72);
+}
+.mube\:max-h-80 {
+  max-height: calc(var(--mube-spacing) * 80);
+}
+.mube\:max-h-96 {
+  max-height: calc(var(--mube-spacing) * 96);
+}
 .mube\:max-h-\[45dvh\] {
   max-height: 45dvh;
 }
 .mube\:max-h-\[92dvh\] {
   max-height: 92dvh;
+}
+.mube\:max-h-\[min\(480px\,80dvh\)\] {
+  max-height: min(480px, 80dvh);
 }
 .mube\:max-h-full {
   max-height: 100%;
@@ -522,8 +631,14 @@
 .mube\:min-h-0 {
   min-height: calc(var(--mube-spacing) * 0);
 }
+.mube\:min-h-8 {
+  min-height: calc(var(--mube-spacing) * 8);
+}
 .mube\:min-h-10 {
   min-height: calc(var(--mube-spacing) * 10);
+}
+.mube\:min-h-12 {
+  min-height: calc(var(--mube-spacing) * 12);
 }
 .mube\:min-h-24 {
   min-height: calc(var(--mube-spacing) * 24);
@@ -552,6 +667,9 @@
 .mube\:w-7 {
   width: calc(var(--mube-spacing) * 7);
 }
+.mube\:w-8 {
+  width: calc(var(--mube-spacing) * 8);
+}
 .mube\:w-10 {
   width: calc(var(--mube-spacing) * 10);
 }
@@ -567,11 +685,32 @@
 .mube\:w-24 {
   width: calc(var(--mube-spacing) * 24);
 }
+.mube\:w-28 {
+  width: calc(var(--mube-spacing) * 28);
+}
 .mube\:w-32 {
   width: calc(var(--mube-spacing) * 32);
 }
+.mube\:w-40 {
+  width: calc(var(--mube-spacing) * 40);
+}
+.mube\:w-44 {
+  width: calc(var(--mube-spacing) * 44);
+}
+.mube\:w-56 {
+  width: calc(var(--mube-spacing) * 56);
+}
 .mube\:w-60 {
   width: calc(var(--mube-spacing) * 60);
+}
+.mube\:w-64 {
+  width: calc(var(--mube-spacing) * 64);
+}
+.mube\:w-72 {
+  width: calc(var(--mube-spacing) * 72);
+}
+.mube\:w-80 {
+  width: calc(var(--mube-spacing) * 80);
 }
 .mube\:w-\[3px\] {
   width: 3px;
@@ -585,6 +724,9 @@
 .mube\:w-\[76px\] {
   width: 76px;
 }
+.mube\:w-\[82\%\] {
+  width: 82%;
+}
 .mube\:w-fit {
   width: fit-content;
 }
@@ -594,8 +736,17 @@
 .mube\:max-w-4xl {
   max-width: var(--mube-container-4xl);
 }
+.mube\:max-w-60 {
+  max-width: calc(var(--mube-spacing) * 60);
+}
+.mube\:max-w-\[78\%\] {
+  max-width: 78%;
+}
 .mube\:max-w-\[85\%\] {
   max-width: 85%;
+}
+.mube\:max-w-\[88\%\] {
+  max-width: 88%;
 }
 .mube\:max-w-\[456px\] {
   max-width: 456px;
@@ -611,6 +762,9 @@
 }
 .mube\:max-w-full {
   max-width: 100%;
+}
+.mube\:max-w-md {
+  max-width: var(--mube-container-md);
 }
 .mube\:max-w-none {
   max-width: none;
@@ -635,6 +789,9 @@
 }
 .mube\:min-w-44 {
   min-width: calc(var(--mube-spacing) * 44);
+}
+.mube\:min-w-52 {
+  min-width: calc(var(--mube-spacing) * 52);
 }
 .mube\:min-w-\[220px\] {
   min-width: 220px;
@@ -698,6 +855,18 @@
 .mube\:resize-none {
   resize: none;
 }
+.mube\:snap-x {
+  scroll-snap-type: x var(--tw-scroll-snap-strictness);
+}
+.mube\:snap-mandatory {
+  --tw-scroll-snap-strictness: mandatory;
+}
+.mube\:snap-start {
+  scroll-snap-align: start;
+}
+.mube\:scroll-mt-16 {
+  scroll-margin-top: calc(var(--mube-spacing) * 16);
+}
 .mube\:list-decimal {
   list-style-type: decimal;
 }
@@ -710,11 +879,17 @@
 .mube\:grid-cols-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.mube\:grid-cols-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
 .mube\:flex-col {
   flex-direction: column;
 }
 .mube\:flex-col-reverse {
   flex-direction: column-reverse;
+}
+.mube\:flex-row-reverse {
+  flex-direction: row-reverse;
 }
 .mube\:flex-wrap {
   flex-wrap: wrap;
@@ -742,6 +917,9 @@
 }
 .mube\:justify-end {
   justify-content: flex-end;
+}
+.mube\:justify-start {
+  justify-content: flex-start;
 }
 .mube\:gap-0\.5 {
   gap: calc(var(--mube-spacing) * 0.5);
@@ -772,6 +950,26 @@
 }
 .mube\:gap-\[3px\] {
   gap: 3px;
+}
+.mube\:gap-x-3 {
+  column-gap: calc(var(--mube-spacing) * 3);
+}
+.mube\:divide-y {
+  :where(& > :not(:last-child)) {
+    --tw-divide-y-reverse: 0;
+    border-bottom-style: var(--tw-border-style);
+    border-top-style: var(--tw-border-style);
+    border-top-width: calc(1px * var(--tw-divide-y-reverse));
+    border-bottom-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  }
+}
+.mube\:divide-border {
+  :where(& > :not(:last-child)) {
+    border-color: var(--border);
+  }
+}
+.mube\:self-center {
+  align-self: center;
 }
 .mube\:self-start {
   align-self: flex-start;
@@ -833,11 +1031,29 @@
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
 }
+.mube\:rounded-tl-md {
+  border-top-left-radius: var(--mube-radius-md);
+}
+.mube\:rounded-tr-md {
+  border-top-right-radius: var(--mube-radius-md);
+}
 .mube\:rounded-br-\[4px\] {
   border-bottom-right-radius: 4px;
 }
+.mube\:rounded-br-md {
+  border-bottom-right-radius: var(--mube-radius-md);
+}
+.mube\:rounded-br-sm {
+  border-bottom-right-radius: var(--mube-radius-sm);
+}
 .mube\:rounded-bl-\[4px\] {
   border-bottom-left-radius: 4px;
+}
+.mube\:rounded-bl-md {
+  border-bottom-left-radius: var(--mube-radius-md);
+}
+.mube\:rounded-bl-sm {
+  border-bottom-left-radius: var(--mube-radius-sm);
 }
 .mube\:border {
   border-style: var(--tw-border-style);
@@ -866,6 +1082,12 @@
 .mube\:border-dashed {
   --tw-border-style: dashed;
   border-style: dashed;
+}
+.mube\:border-banner-info-border {
+  border-color: var(--banner-info-border);
+}
+.mube\:border-banner-warning-border {
+  border-color: var(--banner-warning-border);
 }
 .mube\:border-border {
   border-color: var(--border);
@@ -912,6 +1134,18 @@
     border-color: color-mix(in oklab, var(--primary-foreground) 25%, transparent);
   }
 }
+.mube\:border-primary-foreground\/40 {
+  border-color: var(--primary-foreground);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--primary-foreground) 40%, transparent);
+  }
+}
+.mube\:border-primary\/30 {
+  border-color: var(--primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+}
 .mube\:border-primary\/60 {
   border-color: var(--primary);
   @supports (color: color-mix(in lab, red, red)) {
@@ -923,6 +1157,9 @@
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--state-aguardando-aceite-fg) 20%, transparent);
   }
+}
+.mube\:border-transparent {
+  border-color: transparent;
 }
 .mube\:border-white {
   border-color: var(--mube-color-white);
@@ -947,6 +1184,12 @@
 }
 .mube\:bg-background {
   background-color: var(--background);
+}
+.mube\:bg-banner-info-bg {
+  background-color: var(--banner-info-bg);
+}
+.mube\:bg-banner-warning-bg {
+  background-color: var(--banner-warning-bg);
 }
 .mube\:bg-black\/30 {
   background-color: var(--mube-color-black);
@@ -1035,10 +1278,28 @@
 .mube\:bg-muted-foreground {
   background-color: var(--muted-foreground);
 }
+.mube\:bg-muted-foreground\/30 {
+  background-color: var(--muted-foreground);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  }
+}
+.mube\:bg-muted\/40 {
+  background-color: var(--muted);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--muted) 40%, transparent);
+  }
+}
 .mube\:bg-muted\/50 {
   background-color: var(--muted);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+  }
+}
+.mube\:bg-muted\/60 {
+  background-color: var(--muted);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--muted) 60%, transparent);
   }
 }
 .mube\:bg-popover {
@@ -1068,10 +1329,28 @@
     background-color: color-mix(in oklab, var(--primary-foreground) 80%, transparent);
   }
 }
+.mube\:bg-primary\/5 {
+  background-color: var(--primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--primary) 5%, transparent);
+  }
+}
 .mube\:bg-primary\/10 {
   background-color: var(--primary);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  }
+}
+.mube\:bg-primary\/\[0\.03\] {
+  background-color: var(--primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--primary) 3%, transparent);
+  }
+}
+.mube\:bg-primary\/\[0\.04\] {
+  background-color: var(--primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--primary) 4%, transparent);
   }
 }
 .mube\:bg-primary\/\[0\.06\] {
@@ -1097,6 +1376,9 @@
 }
 .mube\:bg-state-concluida-bg {
   background-color: var(--state-concluida-bg);
+}
+.mube\:bg-state-concluida-fg {
+  background-color: var(--state-concluida-fg);
 }
 .mube\:bg-state-contencao-bg {
   background-color: var(--state-contencao-bg);
@@ -1278,6 +1560,9 @@
 .mube\:px-3 {
   padding-inline: calc(var(--mube-spacing) * 3);
 }
+.mube\:px-3\.5 {
+  padding-inline: calc(var(--mube-spacing) * 3.5);
+}
 .mube\:px-4 {
   padding-inline: calc(var(--mube-spacing) * 4);
 }
@@ -1317,8 +1602,14 @@
 .mube\:py-5 {
   padding-block: calc(var(--mube-spacing) * 5);
 }
+.mube\:py-6 {
+  padding-block: calc(var(--mube-spacing) * 6);
+}
 .mube\:py-7 {
   padding-block: calc(var(--mube-spacing) * 7);
+}
+.mube\:py-10 {
+  padding-block: calc(var(--mube-spacing) * 10);
 }
 .mube\:py-12 {
   padding-block: calc(var(--mube-spacing) * 12);
@@ -1395,6 +1686,9 @@
 .mube\:pb-24 {
   padding-bottom: calc(var(--mube-spacing) * 24);
 }
+.mube\:pb-\[calc\(env\(safe-area-inset-bottom\)\+12px\)\] {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
 .mube\:pb-\[env\(safe-area-inset-bottom\)\] {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -1412,6 +1706,12 @@
 }
 .mube\:pl-5 {
   padding-left: calc(var(--mube-spacing) * 5);
+}
+.mube\:pl-8 {
+  padding-left: calc(var(--mube-spacing) * 8);
+}
+.mube\:pl-10 {
+  padding-left: calc(var(--mube-spacing) * 10);
 }
 .mube\:text-center {
   text-align: center;
@@ -1497,6 +1797,9 @@
 .mube\:text-\[12px\] {
   font-size: 12px;
 }
+.mube\:text-\[18px\] {
+  font-size: 18px;
+}
 .mube\:leading-none {
   --tw-leading: 1;
   line-height: 1;
@@ -1504,6 +1807,10 @@
 .mube\:leading-tight {
   --tw-leading: var(--mube-leading-tight);
   line-height: var(--mube-leading-tight);
+}
+.mube\:font-bold {
+  --tw-font-weight: var(--mube-font-weight-bold);
+  font-weight: var(--mube-font-weight-bold);
 }
 .mube\:font-extrabold {
   --tw-font-weight: var(--mube-font-weight-extrabold);
@@ -1538,8 +1845,20 @@
 .mube\:whitespace-pre-wrap {
   white-space: pre-wrap;
 }
+.mube\:text-background {
+  color: var(--background);
+}
+.mube\:text-banner-info-fg {
+  color: var(--banner-info-fg);
+}
+.mube\:text-banner-warning-fg {
+  color: var(--banner-warning-fg);
+}
 .mube\:text-black {
   color: var(--mube-color-black);
+}
+.mube\:text-card {
+  color: var(--card);
 }
 .mube\:text-card-foreground {
   color: var(--card-foreground);
@@ -1561,6 +1880,15 @@
 }
 .mube\:text-muted-foreground {
   color: var(--muted-foreground);
+}
+.mube\:text-muted-foreground\/70 {
+  color: var(--muted-foreground);
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  }
+}
+.mube\:text-popover-foreground {
+  color: var(--popover-foreground);
 }
 .mube\:text-primary {
   color: var(--primary);
@@ -1647,6 +1975,12 @@
 .mube\:underline-offset-2 {
   text-underline-offset: 2px;
 }
+.mube\:accent-primary {
+  accent-color: var(--primary);
+}
+.mube\:opacity-0 {
+  opacity: 0%;
+}
 .mube\:opacity-50 {
   opacity: 50%;
 }
@@ -1661,6 +1995,16 @@
 }
 .mube\:opacity-80 {
   opacity: 80%;
+}
+.mube\:opacity-90 {
+  opacity: 90%;
+}
+.mube\:opacity-100 {
+  opacity: 100%;
+}
+.mube\:shadow-crisp-1 {
+  --tw-shadow: var(--sombra-crisp-1);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
 .mube\:shadow-soft-2 {
   --tw-shadow: var(--sombra-soft-2);
@@ -1686,6 +2030,10 @@
   --tw-shadow: var(--sombra-tile-rim);
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
+.mube\:ring-1 {
+  --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
 .mube\:ring-2 {
   --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -1694,14 +2042,58 @@
   --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1.5px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
+.mube\:ring-card {
+  --tw-ring-color: var(--card);
+}
 .mube\:ring-primary {
   --tw-ring-color: var(--primary);
+}
+.mube\:ring-primary\/20 {
+  --tw-ring-color: var(--primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-ring-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+}
+.mube\:ring-primary\/60 {
+  --tw-ring-color: var(--primary);
+  @supports (color: color-mix(in lab, red, red)) {
+    --tw-ring-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  }
 }
 .mube\:ring-white\/80 {
   --tw-ring-color: var(--mube-color-white);
   @supports (color: color-mix(in lab, red, red)) {
     --tw-ring-color: color-mix(in oklab, var(--mube-color-white) 80%, transparent);
   }
+}
+.mube\:ring-offset-2 {
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-shadow: var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+}
+.mube\:ring-offset-card {
+  --tw-ring-offset-color: var(--card);
+}
+.mube\:blur-sm {
+  --tw-blur: blur(var(--mube-blur-sm));
+  filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+}
+.mube\:grayscale {
+  --tw-grayscale: grayscale(100%);
+  filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+}
+.mube\:grayscale-0 {
+  --tw-grayscale: grayscale(0%);
+  filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+}
+.mube\:backdrop-blur {
+  --tw-backdrop-blur: blur(8px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+}
+.mube\:transition {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
+  transition-timing-function: var(--tw-ease, var(--mube-default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--mube-default-transition-duration));
 }
 .mube\:transition-\[background-color\,opacity\] {
   transition-property: background-color,opacity;
@@ -1715,6 +2107,11 @@
 }
 .mube\:transition-\[box-shadow\,background-color\,opacity\] {
   transition-property: box-shadow,background-color,opacity;
+  transition-timing-function: var(--tw-ease, var(--mube-default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--mube-default-transition-duration));
+}
+.mube\:transition-\[filter\,opacity\] {
+  transition-property: filter,opacity;
   transition-timing-function: var(--tw-ease, var(--mube-default-transition-timing-function));
   transition-duration: var(--tw-duration, var(--mube-default-transition-duration));
 }
@@ -1735,6 +2132,11 @@
 }
 .mube\:transition-colors {
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+  transition-timing-function: var(--tw-ease, var(--mube-default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--mube-default-transition-duration));
+}
+.mube\:transition-opacity {
+  transition-property: opacity;
   transition-timing-function: var(--tw-ease, var(--mube-default-transition-timing-function));
   transition-duration: var(--tw-duration, var(--mube-default-transition-duration));
 }
@@ -1764,9 +2166,17 @@
   --tw-duration: 300ms;
   transition-duration: 300ms;
 }
+.mube\:duration-700 {
+  --tw-duration: 700ms;
+  transition-duration: 700ms;
+}
 .mube\:ease-out {
   --tw-ease: var(--mube-ease-out);
   transition-timing-function: var(--mube-ease-out);
+}
+.mube\:outline-none {
+  --tw-outline-style: none;
+  outline-style: none;
 }
 .mube\:select-none {
   -webkit-user-select: none;
@@ -1789,6 +2199,13 @@
     }
   }
 }
+.mube\:group-hover\:opacity-100 {
+  &:is(:where(.mube\:group):hover *) {
+    @media (hover: hover) {
+      opacity: 100%;
+    }
+  }
+}
 .mube\:placeholder\:text-muted-foreground {
   &::placeholder {
     color: var(--muted-foreground);
@@ -1803,6 +2220,11 @@
 .mube\:focus-within\:border-foreground {
   &:focus-within {
     border-color: var(--foreground);
+  }
+}
+.mube\:focus-within\:opacity-100 {
+  &:focus-within {
+    opacity: 100%;
   }
 }
 .mube\:focus-within\:shadow-input-focus {
@@ -1874,6 +2296,16 @@
   &:hover {
     @media (hover: hover) {
       background-color: var(--muted);
+    }
+  }
+}
+.mube\:hover\:bg-muted\/50 {
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--muted);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+      }
     }
   }
 }
@@ -1955,6 +2387,21 @@
     }
   }
 }
+.mube\:hover\:opacity-80 {
+  &:hover {
+    @media (hover: hover) {
+      opacity: 80%;
+    }
+  }
+}
+.mube\:hover\:shadow-soft-2 {
+  &:hover {
+    @media (hover: hover) {
+      --tw-shadow: var(--sombra-soft-2);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+}
 .mube\:hover\:shadow-soft-3 {
   &:hover {
     @media (hover: hover) {
@@ -1976,6 +2423,14 @@
     @media (hover: hover) {
       --tw-shadow: var(--sombra-soft-5);
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+  }
+}
+.mube\:hover\:grayscale-0 {
+  &:hover {
+    @media (hover: hover) {
+      --tw-grayscale: grayscale(0%);
+      filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
     }
   }
 }
@@ -2002,10 +2457,28 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 }
+.mube\:focus-visible\:shadow-input-focus {
+  &:focus-visible {
+    --tw-shadow: var(--sombra-input-focus);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+}
 .mube\:focus-visible\:outline-none {
   &:focus-visible {
     --tw-outline-style: none;
     outline-style: none;
+  }
+}
+.mube\:enabled\:hover\:bg-muted\/60 {
+  &:enabled {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--muted);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+        }
+      }
+    }
   }
 }
 .mube\:disabled\:cursor-default {
@@ -2033,6 +2506,16 @@
     opacity: 40%;
   }
 }
+.mube\:disabled\:opacity-50 {
+  &:disabled {
+    opacity: 50%;
+  }
+}
+.mube\:disabled\:opacity-60 {
+  &:disabled {
+    opacity: 60%;
+  }
+}
 .mube\:disabled\:hover\:bg-transparent {
   &:disabled {
     &:hover {
@@ -2057,6 +2540,14 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 }
+.mube\:data-\[realce\=1\]\:bg-primary\/10 {
+  &[data-realce="1"] {
+    background-color: var(--primary);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+    }
+  }
+}
 .mube\:max-md\:hidden {
   @media (width < 48rem) {
     display: none;
@@ -2065,6 +2556,11 @@
 .mube\:max-md\:min-w-\[84\%\] {
   @media (width < 48rem) {
     min-width: 84%;
+  }
+}
+.mube\:max-md\:animar-de-lado {
+  @media (width < 48rem) {
+    animation: mube-de-lado 220ms ease-out both;
   }
 }
 .mube\:max-md\:snap-x {
@@ -2087,6 +2583,16 @@
     scroll-padding-inline: calc(var(--mube-spacing) * 4);
   }
 }
+.mube\:max-md\:opacity-70 {
+  @media (width < 48rem) {
+    opacity: 70%;
+  }
+}
+.mube\:sm\:max-w-\[440px\] {
+  @media (width >= 40rem) {
+    max-width: 440px;
+  }
+}
 .mube\:sm\:grid-cols-2 {
   @media (width >= 40rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2095,6 +2601,11 @@
 .mube\:sm\:grid-cols-3 {
   @media (width >= 40rem) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.mube\:sm\:grid-cols-4 {
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .mube\:sm\:flex-row {
@@ -2132,6 +2643,11 @@
     left: auto;
   }
 }
+.mube\:md\:mx-0 {
+  @media (width >= 48rem) {
+    margin-inline: calc(var(--mube-spacing) * 0);
+  }
+}
 .mube\:md\:mx-6 {
   @media (width >= 48rem) {
     margin-inline: calc(var(--mube-spacing) * 6);
@@ -2145,6 +2661,11 @@
 .mube\:md\:flex {
   @media (width >= 48rem) {
     display: flex;
+  }
+}
+.mube\:md\:grid {
+  @media (width >= 48rem) {
+    display: grid;
   }
 }
 .mube\:md\:hidden {
@@ -2187,9 +2708,34 @@
     width: 560px;
   }
 }
+.mube\:md\:w-\[min\(1080px\,94vw\)\] {
+  @media (width >= 48rem) {
+    width: min(1080px, 94vw);
+  }
+}
+.mube\:md\:w-auto {
+  @media (width >= 48rem) {
+    width: auto;
+  }
+}
+.mube\:md\:min-w-0 {
+  @media (width >= 48rem) {
+    min-width: calc(var(--mube-spacing) * 0);
+  }
+}
 .mube\:md\:flex-1 {
   @media (width >= 48rem) {
     flex: 1;
+  }
+}
+.mube\:md\:snap-none {
+  @media (width >= 48rem) {
+    scroll-snap-type: none;
+  }
+}
+.mube\:md\:grid-cols-4 {
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .mube\:md\:grid-cols-6 {
@@ -2217,14 +2763,40 @@
     justify-content: flex-end;
   }
 }
+.mube\:md\:overflow-visible {
+  @media (width >= 48rem) {
+    overflow: visible;
+  }
+}
 .mube\:md\:rounded-\[20px\] {
   @media (width >= 48rem) {
     border-radius: 20px;
   }
 }
+.mube\:md\:border-r {
+  @media (width >= 48rem) {
+    border-right-style: var(--tw-border-style);
+    border-right-width: 1px;
+  }
+}
+.mube\:md\:border-border {
+  @media (width >= 48rem) {
+    border-color: var(--border);
+  }
+}
 .mube\:md\:p-2 {
   @media (width >= 48rem) {
     padding: calc(var(--mube-spacing) * 2);
+  }
+}
+.mube\:md\:px-0 {
+  @media (width >= 48rem) {
+    padding-inline: calc(var(--mube-spacing) * 0);
+  }
+}
+.mube\:md\:px-4 {
+  @media (width >= 48rem) {
+    padding-inline: calc(var(--mube-spacing) * 4);
   }
 }
 .mube\:md\:px-6 {
@@ -2235,6 +2807,11 @@
 .mube\:md\:px-20 {
   @media (width >= 48rem) {
     padding-inline: calc(var(--mube-spacing) * 20);
+  }
+}
+.mube\:md\:pb-3 {
+  @media (width >= 48rem) {
+    padding-bottom: calc(var(--mube-spacing) * 3);
   }
 }
 .mube-c {
@@ -2970,6 +3547,16 @@
   inherits: false;
   initial-value: 0;
 }
+@property --tw-scroll-snap-strictness {
+  syntax: "*";
+  inherits: false;
+  initial-value: proximity;
+}
+@property --tw-divide-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
 @property --tw-border-style {
   syntax: "*";
   inherits: false;
@@ -3072,6 +3659,95 @@
   inherits: false;
   initial-value: 0 0 #0000;
 }
+@property --tw-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
 @property --tw-duration {
   syntax: "*";
   inherits: false;
@@ -3095,11 +3771,6 @@
   inherits: false;
   initial-value: 1;
 }
-@property --tw-scroll-snap-strictness {
-  syntax: "*";
-  inherits: false;
-  initial-value: proximity;
-}
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -3117,6 +3788,8 @@
       --tw-translate-x: 0;
       --tw-translate-y: 0;
       --tw-translate-z: 0;
+      --tw-scroll-snap-strictness: proximity;
+      --tw-divide-y-reverse: 0;
       --tw-border-style: solid;
       --tw-leading: initial;
       --tw-font-weight: initial;
@@ -3140,12 +3813,33 @@
       --tw-ring-offset-width: 0px;
       --tw-ring-offset-color: #fff;
       --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
       --tw-duration: initial;
       --tw-ease: initial;
       --tw-scale-x: 1;
       --tw-scale-y: 1;
       --tw-scale-z: 1;
-      --tw-scroll-snap-strictness: proximity;
     }
   }
 }

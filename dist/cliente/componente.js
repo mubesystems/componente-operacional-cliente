@@ -129,7 +129,7 @@ function ligarOuvintesGlobais() {
     });
 }
 const ESTADO_DO_SERVIDOR = { sessao: null, avisos: [], versao: 0 };
-function useMotor(base, { ativo = true, cadencia = A_CADA_MS } = {}) {
+export function useMotor(base, { ativo = true, cadencia = A_CADA_MS } = {}) {
     const m = useMemo(() => motorDe(base), [base]);
     const subscrever = useCallback((avisar) => {
         m.ouvintes.add(avisar);
@@ -165,7 +165,7 @@ function useMotor(base, { ativo = true, cadencia = A_CADA_MS } = {}) {
         recarregarSessao: m.recarregarSessao,
     };
 }
-function useNoNavegador() {
+export function useNoNavegador() {
     return useSyncExternalStore(() => () => { }, () => true, () => false);
 }
 /** A secção e o ticket pedidos (`secao=notificacoes`, `ticket=12`), para os atalhos levarem ao sítio certo. */
@@ -568,7 +568,7 @@ function ItemLateral({ valor, rotulo, icone, n, ativo, aoEscolher }) {
  * `data-theme` ou o `color-scheme` do <html>), não o sistema: um componente
  * escuro numa página clara destoa.
  */
-function useEscuro(tema) {
+export function useEscuro(tema) {
     return useSyncExternalStore((avisar) => {
         if (tema !== "auto")
             return () => { };

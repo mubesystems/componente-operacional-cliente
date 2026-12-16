@@ -39,13 +39,15 @@ export declare function ZonaDeSoltar({ aoEscolher, texto, ajuda }: {
  * fim, o áudio com a onda, para ouvir, regravar ou retirar. `aoEstado` diz a
  * quem usa que está a gravar (o formulário esconde o texto e trava o envio).
  */
-export declare function GravadorDeAudio({ aoGravar, gravado, aoRetirar, aoEstado, }: {
+export declare function GravadorDeAudio({ aoGravar, gravado, aoRetirar, aoEstado, autoIniciar, }: {
     aoGravar: (blob: Blob, segundos: number) => void;
     gravado?: {
         segundos: number;
     } | null;
     aoRetirar?: () => void;
     aoEstado?: (aGravar: boolean) => void;
+    /** v0.14.0 (chat): começa a gravar logo que aparece. */
+    autoIniciar?: boolean;
 }): import("react/jsx-runtime").JSX.Element;
 export declare function NovoRelato({ aoFechar, aoCriar, soSugestao, tipoInicial, pagina, aoSugerir, }: {
     aoFechar: () => void;
