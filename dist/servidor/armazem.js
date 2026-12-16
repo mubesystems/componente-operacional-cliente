@@ -35,6 +35,7 @@ export function armazemEmMemoria() {
     let liberados = [];
     let comSugestoes = [];
     let sincronizado = false;
+    const estado = new Map();
     const tours = new Map();
     const conversas = new Map();
     const mensagens = new Map();
@@ -99,6 +100,12 @@ export function armazemEmMemoria() {
         },
         async marcarSincronizado() {
             sincronizado = true;
+        },
+        async lerEstado(chave) {
+            return estado.get(chave) ?? null;
+        },
+        async gravarEstado(chave, valor) {
+            estado.set(chave, valor);
         },
         async eventoNovo(id) {
             if (eventos.has(id))
@@ -187,6 +194,15 @@ export function armazemSupabase(supabase, opcoes = {}) {
         },
         async marcarSincronizado() {
             const { error } = await supabase.from(t("estado")).upsert({ chave: "sincronizado", valor: true });
+            falhou(error);
+        },
+        async lerEstado(chave) {
+            const { data, error } = await supabase.from(t("estado")).select("valor").eq("chave", chave).maybeSingle();
+            falhou(error);
+            return data?.valor ?? null;
+        },
+        async gravarEstado(chave, valor) {
+            const { error } = await supabase.from(t("estado")).upsert({ chave, valor });
             falhou(error);
         },
         async eventoNovo(id) {

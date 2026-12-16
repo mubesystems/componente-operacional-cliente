@@ -25,7 +25,8 @@ Regras que explicam tudo o resto:
 - **O ticket vive no Operacional.** O projeto guarda só uma **cópia de leitura**, para mostrar os tickets mesmo quando a plataforma está em baixo.
 - **Quem muda o estado é sempre a plataforma.** Aceitar ou recusar uma correção é um **pedido**; o estado só muda quando a plataforma confirma e avisa por webhook.
 - **A chave do projeto nunca vai ao navegador.** O componente fala só com o servidor do próprio projeto; é esse servidor que fala com a plataforma.
-- **Só usa o suporte quem o gestor liberou**, no separador **Acessos** do componente. Entre os liberados, o gestor escolhe também quem vê a **Drive** e quem envia as **Credenciais**.
+- **Cada pessoa vê os seus pedidos** (desde a 0.13, por omissão): qualquer pessoa com sessão reporta e acompanha os tickets e as sugestões que fez. No separador **Acessos** do componente, o gestor escolhe quem vê os de **todos**, quem vê a **Drive** e quem envia as **Credenciais**.
+- **A cópia acerta-se sozinha.** Além dos webhooks, a lista dos tickets pergunta à plataforma o que mudou, no máximo de 30 em 30 minutos e só quando alguém a abre.
 - **O cliente nunca vê o que é interno** da Mube: comentários internos, ficheiros ocultos na Drive, o responsável.
 
 ---
@@ -48,7 +49,7 @@ A chave mostra-se **uma vez** ao ser criada. Guarda-a já nas variáveis do proj
 ### 3.1 O pacote
 
 ```bash
-pnpm add github:mubesystems/componente-operacional-cliente#v0.8.2
+pnpm add github:mubesystems/componente-operacional-cliente#v0.13.0
 ```
 
 Usa sempre a **última tag** do repositório ([lista de versões](https://github.com/mubesystems/componente-operacional-cliente/tags)). Não é preciso `.npmrc` nem token.
@@ -103,6 +104,9 @@ export const { GET, POST, PUT, PATCH, DELETE } = criarRotasMube({
 
   // A equipa do software: de onde o gestor escolhe quem tem acesso.
   equipa: async () => (await listarUtilizadores()).map((u) => ({ id: u.id, nome: u.nome, email: u.email, fotoUrl: u.avatar })),
+
+  // As falhas do pacote no registo de erros do software (0.13). Sem a opção, vão para o console.
+  aoFalhar: (erro, { onde, nivel }) => (nivel === "aviso" ? Sentry.logger.warn(`mube: ${onde}`) : Sentry.captureException(erro, { tags: { mube: onde } })),
 })
 ```
 
@@ -329,7 +333,7 @@ Corre o SQL novo (`mube_acessos_sugestoes`). Para deixar escolher «Sugestão» 
 <PaginaMube sugestoes />
 ```
 
-**2. Relatos abertos.** Com `relatosAbertos: true` na rota do servidor, **qualquer pessoa com sessão** no software reporta e envia sugestões, com os ficheiros, liberada ou não. Acompanhar os tickets, comentar e aceitar continua só para quem tem o suporte; ver as sugestões, só para quem tem a permissão.
+**2. Relatos abertos e cada um com os seus (por omissão desde a 0.13).** **Qualquer pessoa com sessão** no software reporta e envia sugestões, com os ficheiros, e acompanha os tickets e as sugestões que fez. Ver os de todos é o «Ver todos» em Acessos. Para o modo anterior (só os liberados reportam e veem tudo), passar `relatosAbertos: false` e `proprios: false`.
 
 **3. Avisar quem reportou: `aoMudarTicket` e `aoMudarSugestao`.** `aoMudarTicket` é chamado em cada mudança de estado de um ticket, com `{ ticket, estado, estadoAnterior, relatadoPor }`. `aoMudarSugestao` é chamado quando a Mube decide uma sugestão ou ela fica feita, com `{ sugestao, estado, estadoAnterior, resposta, sugeridoPor }`.
 
@@ -337,7 +341,6 @@ Corre o SQL novo (`mube_acessos_sugestoes`). Para deixar escolher «Sugestão» 
 export const { GET, POST, PUT, PATCH, DELETE } = criarRotasMube({
   armazem: armazemSupabase(supabase),
   utilizador: async () => { /* … como antes … */ },
-  relatosAbertos: true,
   aoMudarTicket: async ({ ticket, estado, relatadoPor }) => {
     if (!relatadoPor || (estado !== "concluida" && estado !== "descartada")) return
     await criarNotificacaoDoSoftware(relatadoPor.id, {
@@ -352,7 +355,7 @@ export const { GET, POST, PUT, PATCH, DELETE } = criarRotasMube({
 })
 ```
 
-Um erro num gancho fica no log (`[mube] aoMudarTicket`, `[mube] aoMudarSugestao`) e **não falha o webhook**: a resposta à Mube é 200 e o evento não volta a ser tratado. O webhook espera até 5 s; o que demorar mais deve ir para uma fila.
+Um erro num gancho vai para o `aoFalhar` (§9; sem ele, para o log, `[mube] aoMudarTicket`) e **não falha o webhook**: a resposta à Mube é 200 e o evento não volta a ser tratado. O webhook espera até 5 s; o que demorar mais deve ir para uma fila.
 
 **Gravar áudio.** Enquanto se grava, o formulário mostra o tempo e a onda da voz. No fim, o texto transcrito entra na descrição, a pessoa pode corrigi-lo, e o áudio vai junto. Vale para as sugestões e para os relatos. Se a transcrição falhar, o áudio segue na mesma.
 
@@ -362,8 +365,9 @@ Um erro num gancho fica no log (`[mube] aoMudarTicket`, `[mube] aoMudarSugestao`
 
 | Quem | O quê |
 |---|---|
-| **Qualquer pessoa com sessão** | com `relatosAbertos` (§3.9), reporta um problema ou uma sugestão; não vê os tickets |
-| **Pessoas liberadas** | reportam um problema (texto, áudio gravado, ficheiros, impacto), acompanham os tickets em kanban, conversam com a equipa, aceitam ou recusam a correção, usam a Drive (se tiverem acesso a ela), enviam as credenciais pedidas (idem) e recebem os avisos |
+| **Qualquer pessoa com sessão** | reporta um problema ou uma sugestão (texto, áudio gravado, ficheiros, impacto) e acompanha os seus: vê-os em kanban, comenta, aceita ou recusa a correção e recebe os avisos deles |
+| **Com «Ver todos»** (Acessos) | o mesmo, com os tickets e as sugestões de toda a equipa |
+| **Com a Drive / as Credenciais** (Acessos) | usa a Drive do projeto / envia as credenciais pedidas |
 | **Gestor** | tudo isso, mais o separador Acessos |
 | **Mube (Operacional)** | triagem, prioridade, prazo, estados, comentários (internos ou para o cliente), menções a pessoas do cliente, Drive com controlo do que o cliente vê, pedidos de credenciais |
 
@@ -528,6 +532,15 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.12.0 para a 0.13.0
+
+- **SQL novo** (uma linha): o SQL grava a sua versão em `mube_estado`. Reaplicar o `componente-mube.sql` (§3.3).
+- **O modo de hoje passa a ser o de omissão:** `relatosAbertos` e `proprios` vêm ligados. Cada pessoa com sessão reporta e acompanha os seus pedidos; o gestor dá em Acessos «Ver todos», a Drive e as Credenciais. Para manter o modo anterior, passar `relatosAbertos: false` e `proprios: false`. **Quem atualiza de uma versão anterior sem estas opções muda de modo:** quem tinha o suporte e não é gestor passa a ver só os seus pedidos, até o gestor lhe dar «Ver todos».
+- **Comentar, aceitar ou recusar o próprio ticket já não pede código do software:** a primeira vez, o pacote junta a pessoa à lista de liberados (sem Drive nem credenciais). Um software que fazia isto à mão (antes de reencaminhar o pedido) pode deixar de o fazer.
+- **A cópia acerta-se sozinha:** quando alguém abre a lista e a última sincronização tem mais de 30 minutos, o pacote pede à plataforma os tickets alterados desde então (`GET /api/v1/tickets?desde=`), sem atrasar a lista. Junto com isto, a plataforma tenta cada webhook dos tickets durante cerca de 4 h 25 min (6 tentativas), em vez de 6 minutos.
+- **`aoFalhar(erro, { onde, nivel })`:** as falhas do pacote (a cópia que não grava, um gancho que rebentou, o SQL atrasado) vão para o registo de erros do software. Sem a opção, continuam no `console.error`. Ex.: `aoFalhar: (erro, { onde, nivel }) => nivel === "aviso" ? Sentry.logger.warn(onde) : Sentry.captureException(erro, { tags: { mube: onde } })`.
+- **O SQL atrasado avisa:** uma vez por processo, o pacote confere a versão gravada pelo SQL; abaixo da que precisa, avisa pelo `aoFalhar` (`onde: "sql"`).
+
 ### Da 0.11.1 para a 0.12.0
 
 - **Sem SQL novo.**
@@ -627,7 +640,8 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
 | O botão Suporte não aparece | sem sessão (`utilizador()` devolve `null`) | confirmar a sessão do projeto na rota |
-| "Sem acesso ao suporte" | a pessoa não está liberada (`nao_liberado`) | o gestor liberta-a em Acessos |
+| "Sem acesso ao suporte" | o software usa o modo anterior (`proprios: false`) e a pessoa não está liberada (`nao_liberado`) | o gestor liberta-a em Acessos |
+| Erro `sql` no registo de erros (`aoFalhar`) | o SQL do pacote não foi reaplicado depois de atualizar | correr o `componente-mube.sql` (§3.3) |
 | O separador Acessos não aparece | `gestor` não vem `true` | devolver `gestor: true` para quem gere |
 | Acessos dá `equipa_por_configurar` | falta a opção `equipa` na rota | acrescentá-la (§3.4) |
 | `mube_por_configurar` | falta uma variável `MUBE_*` | ver §3.2 e fazer redeploy |
@@ -650,8 +664,9 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 - [ ] A página com o `<PaginaMube />` (sem margens do layout à volta), o item "Suporte" no menu (`useNovidadesMube` ou `<ContadorMube />`) e o `<AvisoMube />` com o CSS no layout com sessão
 - [ ] `/api/mube/webhook` fora do login no middleware
 - [ ] URL do webhook guardado no Operacional
-- [ ] Acessos escolhidos pelo gestor
+- [ ] `aoFalhar` ligado ao registo de erros do software (ex.: Sentry)
+- [ ] Acessos escolhidos pelo gestor («Ver todos», Drive, Credenciais)
 - [ ] Teste: um relato com um ficheiro, um comentário da Mube a chegar ao componente, um aceite
 - [ ] Com as conversas (§3.8): `conversas: true` e `equipa` na rota, SQL reaplicado, o grupo geral e os membros da Mube no chat, uma mensagem da central a chegar e a resposta a voltar
-- [ ] Com relatos abertos (§3.9): um relato enviado por alguém sem acesso ao suporte chega à Mube.
+- [ ] Uma pessoa sem «Ver todos» reporta, vê só o seu ticket e comenta-o.
 - [ ] Com a permissão de Sugestões em Acessos: a pessoa vê a secção, envia uma sugestão, e ela aparece em Sugestões no Operacional.

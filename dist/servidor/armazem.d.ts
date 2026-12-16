@@ -37,6 +37,14 @@ export interface Armazem extends Partial<ArmazemDeConversas> {
     /** Já se fez a primeira cópia completa? */
     sincronizado(): Promise<boolean>;
     marcarSincronizado(): Promise<void>;
+    /**
+     * v0.13.0: um valor do estado da cópia (\`mube_estado\`), por chave: a hora da
+     * última sincronização dos tickets e a versão do SQL aplicado. Opcional num
+     * armazém feito à mão: sem ele, a cópia não se volta a sincronizar e a versão
+     * do SQL não se confere.
+     */
+    lerEstado?(chave: string): Promise<unknown>;
+    gravarEstado?(chave: string, valor: unknown): Promise<void>;
     /** true na primeira vez que vê este evento; false se já o tinha (o webhook pode repetir). */
     eventoNovo(id: string): Promise<boolean>;
     guardarNotificacao(n: Notificacao): Promise<void>;

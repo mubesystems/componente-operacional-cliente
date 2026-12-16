@@ -148,3 +148,11 @@ alter table public.mube_conversa_leituras      enable row level security;
 
 revoke all on public.mube_conversas, public.mube_conversa_participantes, public.mube_mensagens, public.mube_conversa_leituras
   from anon, authenticated;
+
+
+-- ─── A versão deste SQL (v0.13.0) ───────────────────────────────────────────
+-- O pacote confere-a ao arrancar e avisa (opção `aoFalhar`) quando o SQL está
+-- atrasado em relação à versão instalada. Atualizar sempre que este ficheiro
+-- mudar: é a `VERSAO_DO_SQL` de `src/servidor/index.ts`.
+insert into public.mube_estado (chave, valor) values ('versao_sql', to_jsonb('0.13.0'::text))
+  on conflict (chave) do update set valor = excluded.valor;

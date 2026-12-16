@@ -170,11 +170,13 @@ da equipa com a Mube), por omissão só para o `gestor`.
 As sugestões têm secção própria no Suporte (desde a 0.8), para quem tiver a
 permissão de Sugestões em Acessos. `<RelatarMube sugestoes />` (e
 `<PaginaMube sugestoes />`) deixa escolher entre «Erro» e «Sugestão». No
-servidor, `relatosAbertos: true` deixa qualquer pessoa com sessão reportar e
-sugerir (ler continua só para quem tem acesso), e `aoMudarTicket` e
-`aoMudarSugestao` são chamados nas mudanças de estado, para o software avisar
-quem reportou. Tudo
-desligado por omissão. Ver o §3.9 do [`GUIA.md`](GUIA.md).
+servidor, desde a 0.13 qualquer pessoa com sessão reporta, sugere e
+acompanha os seus pedidos por omissão (o gestor dá em Acessos «Ver todos», a
+Drive e as Credenciais; o modo anterior pede `relatosAbertos: false` e
+`proprios: false`). `aoMudarTicket` e `aoMudarSugestao` são chamados nas
+mudanças de estado, para o software avisar quem reportou, e `aoFalhar` leva as
+falhas do pacote ao registo de erros do software. Ver o §3.9 do
+[`GUIA.md`](GUIA.md).
 
 ## Como funciona
 

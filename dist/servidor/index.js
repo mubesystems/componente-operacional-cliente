@@ -8,9 +8,12 @@
  *     utilizador: async () => { … quem tem sessão no software do cliente … },
  *     armazem: armazemSupabase(supabaseComServiceRole),
  *     // conversas: true,   // as conversas com a Mube (v0.6.0), desligadas por omissão
- *     // relatosAbertos: true,   // qualquer pessoa reporta (v0.7.0), desligado por omissão
- *     // proprios: true,   // cada pessoa vê os seus pedidos (v0.12.0), desligado por omissão
+ *     // aoFalhar: (erro, { onde, nivel }) => …,   // as falhas do pacote no registo de erros do software (v0.13.0)
  *   })
+ *
+ * Desde a 0.13.0, por omissão qualquer pessoa com sessão reporta e vê os seus
+ * pedidos; o gestor escolhe em "Acessos" quem vê os de todos, a Drive e as
+ * credenciais. O modo anterior pede `relatosAbertos: false` e `proprios: false`.
  *
  * O navegador só fala com estas rotas; a chave do projeto fica aqui (requisito
  * 1). Quem pede é sempre o utilizador da sessão do software do cliente, nunca
@@ -22,6 +25,29 @@ import { textoDoMarkdown } from "../markdown.js";
 export { armazemEmMemoria, armazemSupabase } from "./armazem.js";
 const HORA_MS = 3_600_000;
 const MINUTO_MS = 60_000;
+/**
+ * v0.13.0: a lista dos tickets volta a perguntar à plataforma o que mudou, no
+ * máximo uma vez a cada 30 minutos e só quando alguém a abre: os webhooks que
+ * se perderam (o software em baixo) acabam por chegar à cópia.
+ */
+const RESSINCRONIZAR_MS = 30 * MINUTO_MS;
+/** Folga para os relógios do software e da plataforma não baterem certo. */
+const FOLGA_MS = 10 * MINUTO_MS;
+/**
+ * A versão do pacote em que o SQL (\`sql/componente-mube.sql\`) mudou por último.
+ * O SQL grava-a em \`mube_estado\`; abaixo dela, o pacote avisa pelo \`aoFalhar\`.
+ */
+export const VERSAO_DO_SQL = "0.13.0";
+/** "0.12.1" < "0.13.0", número a número. */
+export function versaoAntes(a, b) {
+    const pa = a.split(".").map((n) => Number.parseInt(n, 10) || 0);
+    const pb = b.split(".").map((n) => Number.parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        if ((pa[i] ?? 0) !== (pb[i] ?? 0))
+            return (pa[i] ?? 0) < (pb[i] ?? 0);
+    }
+    return false;
+}
 /** Quanto o webhook espera pelo `aoMudarTicket` antes de responder (a plataforma dá 10 s). */
 const GANCHO_MS = 5_000;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -51,6 +77,22 @@ export function criarRotasMube(config) {
     const clienteId = config.clienteId ?? process.env.MUBE_CLIENTE_ID ?? "";
     const projetoId = config.projetoId ?? process.env.MUBE_PROJETO_ID ?? "";
     const { armazem } = config;
+    // v0.13.0: o modo de hoje é o de omissão (ver as opções).
+    const relatosAbertos = config.relatosAbertos ?? true;
+    const proprios = (config.proprios ?? true) && relatosAbertos;
+    /** v0.13.0: uma falha do pacote vai ao registo de erros do software (\`aoFalhar\`) ou, sem ele, ao console. */
+    function registar(onde, erro, nivel = "erro") {
+        if (config.aoFalhar) {
+            try {
+                config.aoFalhar(erro, { onde, nivel });
+            }
+            catch {
+                // o registo nunca derruba o pedido
+            }
+            return;
+        }
+        console.error(`[mube] ${onde}`, erro);
+    }
     // ─── A API da plataforma ──────────────────────────────────────────────────
     async function plataforma(metodo, caminho, corpo) {
         if (!url || !chave || !clienteId || !projetoId)
@@ -79,15 +121,98 @@ export function criarRotasMube(config) {
         await armazem.guardarTickets([semUrls(ticket)]);
         return ticket;
     }
-    /** A primeira cópia: todos os tickets do projeto, página a página. */
-    async function sincronizar() {
+    /**
+     * A cópia dos tickets, página a página: todos na primeira vez; depois (v0.13.0)
+     * só os que mudaram desde \`desde\` (uma plataforma anterior ignora o filtro e
+     * manda todos, o que continua certo).
+     */
+    async function sincronizar(desde) {
+        const comecou = new Date().toISOString();
         let antes = null;
         do {
-            const pagina = await plataforma("GET", `/tickets${antes ? `?antes=${antes}` : ""}`);
+            const filtros = new URLSearchParams();
+            if (antes)
+                filtros.set("antes", String(antes));
+            if (desde)
+                filtros.set("desde", desde);
+            const pagina = await plataforma("GET", `/tickets${filtros.toString() ? `?${filtros}` : ""}`);
             await armazem.guardarTickets(pagina.tickets);
             antes = pagina.seguinte;
         } while (antes);
-        await armazem.marcarSincronizado();
+        if (!desde)
+            await armazem.marcarSincronizado();
+        await armazem.gravarEstado?.("sincronizado_em", comecou);
+    }
+    /**
+     * v0.13.0: se a última sincronização tem mais de 30 minutos, pede à
+     * plataforma o que mudou desde então, sem atrasar quem pediu a lista. Um só
+     * pedido de cada vez; com a plataforma em baixo, tenta da próxima vez.
+     */
+    let ressincronizacao = null;
+    async function talvezRessincronizar() {
+        if (ressincronizacao || !armazem.lerEstado)
+            return;
+        const ultima = await armazem.lerEstado("sincronizado_em").catch(() => null);
+        const em = typeof ultima === "string" ? Date.parse(ultima) : Number.NaN;
+        if (!Number.isNaN(em) && Date.now() - em < RESSINCRONIZAR_MS)
+            return;
+        const desde = Number.isNaN(em) ? undefined : new Date(em - FOLGA_MS).toISOString();
+        ressincronizacao = sincronizar(desde)
+            .catch((e) => {
+            if (!indisponivel(e))
+                registar("tickets: a cópia não se ressincronizou", e);
+        })
+            .finally(() => {
+            ressincronizacao = null;
+        });
+    }
+    /**
+     * v0.13.0: o SQL do pacote está à altura desta versão? Confere-se uma vez por
+     * processo; abaixo, avisa pelo \`aoFalhar\` (o gestor não pode fazer nada; quem
+     * mantém o software, sim).
+     */
+    let sqlConferido = false;
+    async function conferirSql() {
+        if (sqlConferido || !armazem.lerEstado)
+            return;
+        sqlConferido = true;
+        try {
+            const aplicada = await armazem.lerEstado("versao_sql");
+            if (typeof aplicada !== "string" || versaoAntes(aplicada, VERSAO_DO_SQL)) {
+                registar("sql", new Error(`O SQL do componente da Mube está atrasado (${typeof aplicada === "string" ? aplicada : "sem versão"}; o pacote ${VERSAO} pede ${VERSAO_DO_SQL}). Reaplique dist/sql/componente-mube.sql.`));
+            }
+        }
+        catch (e) {
+            registar("sql: não foi possível ler a versão aplicada", e);
+        }
+    }
+    /**
+     * v0.13.0 (\`proprios\`): quem comenta, aceita ou recusa um ticket seu pela
+     * primeira vez entra na lista de liberados (sem Drive nem credenciais): a
+     * plataforma só aceita escrita de quem lá está. A lista vai inteira, por isso
+     * em fila, no processo: dois pedidos ao mesmo tempo não se apagam um ao outro.
+     */
+    let filaDeLiberar = Promise.resolve();
+    function garantirLiberado(quem) {
+        const vez = filaDeLiberar.then(async () => {
+            const atuais = await armazem.liberados();
+            if (atuais.some((l) => l.id === quem.id))
+                return;
+            const equipa = config.equipa ? new Map((await config.equipa()).map((p) => [p.id, p])) : null;
+            // Com a equipa do software, quem já não está nela sai da lista (como em Acessos).
+            if (equipa && !equipa.has(quem.id))
+                throw new Falha(403, "fora_da_equipa", "Não está na equipa deste software.");
+            const lista = [...atuais, { id: quem.id, drive: false, credenciais: false }].filter((l) => !equipa || equipa.has(l.id));
+            const dados = (id) => {
+                const p = equipa?.get(id) ?? (id === quem.id ? quem : null);
+                return { id, nome: p?.nome ?? null, email: p?.email ?? null, fotoUrl: p?.fotoUrl ?? null };
+            };
+            // Primeiro a plataforma: se falhar, a cópia não muda.
+            await plataforma("PUT", "/liberados", { utilizadores: lista.map((l) => ({ ...dados(l.id), drive: l.drive, credenciais: l.credenciais })) });
+            await armazem.definirLiberados(lista);
+        });
+        filaDeLiberar = vez.catch(() => undefined);
+        return vez;
     }
     // ─── Conversas com a Mube (v0.6.0, D5 a D9) ────────────────────────────────
     /** A cópia das conversas; um armazém feito à mão para a v0.4 não a tem. */
@@ -105,7 +230,7 @@ export function criarRotasMube(config) {
             await fazer();
         }
         catch (e) {
-            console.error("[mube] conversas: a cópia falhou (o SQL do pacote foi reaplicado?)", e);
+            registar("conversas: a cópia falhou (o SQL do pacote foi reaplicado?)", e);
         }
     }
     async function avisarSoftware(conversaId, ids) {
@@ -115,7 +240,7 @@ export function criarRotasMube(config) {
             await config.aoMudarConversas(conversaId, [...new Set(ids)]);
         }
         catch (e) {
-            console.error("[mube] aoMudarConversas", e);
+            registar("aoMudarConversas", e);
         }
     }
     /** A equipa do software (de `config.equipa`), guardada 5 minutos: o contador pergunta muitas vezes. */
@@ -175,7 +300,7 @@ export function criarRotasMube(config) {
                 await limparCopia();
             declaradaEm = Date.now();
         })()
-            .catch((e) => console.error("[mube] conversas: não foi possível declarar à plataforma", e instanceof Error ? e.message : e))
+            .catch((e) => registar("conversas: não foi possível declarar à plataforma", e, indisponivel(e) ? "aviso" : "erro"))
             .finally(() => {
             ativacao = null;
         });
@@ -190,7 +315,7 @@ export function criarRotasMube(config) {
         const limpar = armazem.limparMensagensAntes;
         if (!limpar)
             return;
-        await limpar(new Date(Date.now() - Math.floor(dias) * 24 * HORA_MS).toISOString()).catch((e) => console.error("[mube] conversas: a cópia não foi limpa", e));
+        await limpar(new Date(Date.now() - Math.floor(dias) * 24 * HORA_MS).toISOString()).catch((e) => registar("conversas: a cópia não foi limpa", e));
     }
     /** Um pedido à plataforma que, em baixo, dá 502 com uma frase para a pessoa. */
     async function naPlataforma(metodo, caminho, corpo) {
@@ -311,7 +436,7 @@ export function criarRotasMube(config) {
                 porLer = await copia.porLer(quem.id, lista.map((c) => c.id));
             }
             catch (e) {
-                console.error("[mube] conversas: o contador não leu a cópia; pergunta à plataforma", e);
+                registar("conversas: o contador não leu a cópia; pergunta à plataforma", e);
                 const r = await plataforma("GET", `/conversas?${quemNoUrl}`);
                 await naCopia(() => copia.guardarConversas(r.conversas));
                 return json({ naoLidos: r.conversas.reduce((n, c) => n + (c.por_ler ?? 0), 0), conversas: r.conversas.length, fonte: "plataforma" });
@@ -562,10 +687,10 @@ export function criarRotasMube(config) {
             });
             const fim = await Promise.race([Promise.resolve(config.aoMudarTicket(mudanca)).then(() => "ok"), tempo]).finally(() => clearTimeout(espera));
             if (fim === "tempo")
-                console.error(`[mube] aoMudarTicket: ${ticket.codigo} demorou mais de ${GANCHO_MS / 1000} s; o webhook respondeu sem esperar`);
+                registar("aoMudarTicket", new Error(`${ticket.codigo} demorou mais de ${GANCHO_MS / 1000} s; o webhook respondeu sem esperar`), "aviso");
         }
         catch (e) {
-            console.error("[mube] aoMudarTicket", e);
+            registar("aoMudarTicket", e);
         }
     }
     // ─── O pedido do navegador ────────────────────────────────────────────────
@@ -589,10 +714,10 @@ export function criarRotasMube(config) {
             });
             const fim = await Promise.race([Promise.resolve(config.aoMudarSugestao(mudanca)).then(() => "ok"), tempo]).finally(parar);
             if (fim === "tempo")
-                console.error(`[mube] aoMudarSugestao: ${mudanca.sugestao?.codigo} demorou mais de ${GANCHO_MS / 1000} s; o webhook respondeu sem esperar.`);
+                registar("aoMudarSugestao", new Error(`${mudanca.sugestao?.codigo} demorou mais de ${GANCHO_MS / 1000} s; o webhook respondeu sem esperar.`), "aviso");
         }
         catch (e) {
-            console.error("[mube] aoMudarSugestao", e);
+            registar("aoMudarSugestao", e);
         }
     }
     async function tratar(request, contexto) {
@@ -603,6 +728,8 @@ export function criarRotasMube(config) {
                 return await webhook(request);
             // D5: com a opção das conversas, declará-las (no primeiro pedido e de hora a hora), sem esperar.
             void ativar();
+            // v0.13.0: o SQL à altura do pacote (uma vez por processo, sem esperar).
+            void conferirSql();
             const quem = await config.utilizador(request);
             const escolha = quem ? (await armazem.liberados()).find((l) => l.id === quem.id) : undefined;
             const liberado = quem ? (quem.liberado ?? Boolean(escolha)) : false;
@@ -612,11 +739,10 @@ export function criarRotasMube(config) {
             const credenciais = liberado && (quem?.credenciais ?? escolha?.credenciais ?? false);
             const gestor = Boolean(quem?.gestor);
             // v0.7.0: com `relatosAbertos`, qualquer pessoa com sessão reporta.
-            const podeRelatar = liberado || (Boolean(config.relatosAbertos) && Boolean(quem));
+            const podeRelatar = liberado || (relatosAbertos && Boolean(quem));
             // v0.8.0: a permissão de Sugestões, à parte do suporte. Na 0.12, com `proprios`, é o «Ver todos».
             const escolhaDeTodos = quem ? (quem.todos ?? quem.sugestoes ?? (await armazem.acessosSugestoes()).includes(quem.id)) : false;
             // v0.12.0: cada pessoa vê os seus; tudo, o gestor e quem tem «Ver todos».
-            const proprios = Boolean(config.proprios && config.relatosAbertos);
             const veTickets = proprios ? Boolean(quem) : liberado;
             const veTodos = proprios ? Boolean(quem) && (gestor || escolhaDeTodos) : liberado;
             const comSugestoes = proprios ? Boolean(quem) : escolhaDeTodos;
@@ -722,7 +848,7 @@ export function criarRotasMube(config) {
             const corpo = async () => ({ ...(await request.json().catch(() => ({}))), utilizador });
             // v0.7.0, `relatosAbertos`: quem não está liberado também reporta (e envia
             // os ficheiros do relato). Antes do portão; tudo o resto continua fechado.
-            if (!liberado && config.relatosAbertos && metodo === "POST") {
+            if (!liberado && relatosAbertos && metodo === "POST") {
                 if (caminho === "relatos")
                     return await relatar(await corpo(), false);
                 // Sem acesso aos tickets, o único envio possível é o de um relato.
@@ -746,7 +872,7 @@ export function criarRotasMube(config) {
                     return json(r);
                 }
                 if (metodo === "POST" && segmentos.length === 1) {
-                    if (!comSugestoes && !config.relatosAbertos)
+                    if (!comSugestoes && !relatosAbertos)
                         throw new Falha(403, "sem_permissao", "Não tem acesso às sugestões deste projeto.");
                     return json(await plataforma("POST", "/sugestoes", await corpo()), 201);
                 }
@@ -773,6 +899,8 @@ export function criarRotasMube(config) {
             if (metodo === "GET" && caminho === "tickets") {
                 if (!(await armazem.sincronizado()))
                     await sincronizar().catch(() => undefined);
+                else
+                    await talvezRessincronizar();
                 const [todosOsTickets, avisos] = await Promise.all([armazem.tickets(), armazem.notificacoes(quem.id, 300)]);
                 const paraEle = filtroDosAvisos(todosOsTickets, quem.id, gestor);
                 const porLer = new Set(avisos.filter((n) => !n.lida && n.ticket_numero && paraEle(n)).map((n) => n.ticket_numero));
@@ -797,6 +925,9 @@ export function criarRotasMube(config) {
                 return await relatar(await corpo(), true);
             if (metodo === "POST" && partes[0] === "tickets" && partes.length === 3 && ["comentarios", "aceite", "recusa"].includes(partes[2])) {
                 await exigirOSeu(Number(partes[1]));
+                // v0.13.0: a plataforma só aceita escrita de quem está liberado.
+                if (proprios && !liberado)
+                    await garantirLiberado(quem);
                 const r = await plataforma("POST", `/${caminho}`, await corpo());
                 await atualizarTicket(Number(partes[1])).catch(() => undefined);
                 return json(r, partes[2] === "comentarios" ? 201 : 200);
@@ -846,7 +977,7 @@ export function criarRotasMube(config) {
         catch (e) {
             if (e instanceof Falha)
                 return json({ erro: { codigo: e.codigo, mensagem: e.message } }, e.estado);
-            console.error("[mube]", e);
+            registar("pedido", e);
             return json({ erro: { codigo: "interno", mensagem: "Erro inesperado no suporte." } }, 500);
         }
     }

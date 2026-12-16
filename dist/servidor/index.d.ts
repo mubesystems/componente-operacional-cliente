@@ -8,9 +8,12 @@
  *     utilizador: async () => { … quem tem sessão no software do cliente … },
  *     armazem: armazemSupabase(supabaseComServiceRole),
  *     // conversas: true,   // as conversas com a Mube (v0.6.0), desligadas por omissão
- *     // relatosAbertos: true,   // qualquer pessoa reporta (v0.7.0), desligado por omissão
- *     // proprios: true,   // cada pessoa vê os seus pedidos (v0.12.0), desligado por omissão
+ *     // aoFalhar: (erro, { onde, nivel }) => …,   // as falhas do pacote no registo de erros do software (v0.13.0)
  *   })
+ *
+ * Desde a 0.13.0, por omissão qualquer pessoa com sessão reporta e vê os seus
+ * pedidos; o gestor escolhe em "Acessos" quem vê os de todos, a Drive e as
+ * credenciais. O modo anterior pede `relatosAbertos: false` e `proprios: false`.
  *
  * O navegador só fala com estas rotas; a chave do projeto fica aqui (requisito
  * 1). Quem pede é sempre o utilizador da sessão do software do cliente, nunca
@@ -73,9 +76,8 @@ export interface ConfiguracaoMube {
     /**
      * v0.7.0: qualquer pessoa com sessão no software pode reportar um erro ou
      * uma sugestão (`POST relatos` e o envio dos ficheiros do relato), liberada
-     * ou não. Ler os tickets, comentar, aceitar e recusar continua só para os
-     * liberados. **Desligado por omissão**: sem a opção, quem não está liberado
-     * recebe `403 nao_liberado`, como até à 0.6.
+     * ou não. **Ligado por omissão desde a 0.13.0**; `false` volta ao modo da
+     * 0.6, em que quem não está liberado recebe `403 nao_liberado`.
      */
     relatosAbertos?: boolean;
     /**
@@ -85,9 +87,22 @@ export interface ConfiguracaoMube {
      * guardada onde ficava a permissão de Sugestões); o gestor vê sempre tudo.
      * `liberado` passa a dizer só que a pessoa escreve na plataforma (comentar,
      * aceitar, recusar) e é a base da Drive e das credenciais, escolhidas uma a
-     * uma. Pede `relatosAbertos`. **Desligado por omissão**: sem a opção, como na 0.11.
+     * uma. Pede `relatosAbertos`. **Ligado por omissão desde a 0.13.0**: quem
+     * comenta, aceita ou recusa um ticket seu pela primeira vez é liberado
+     * sozinho (sem Drive nem credenciais). `false` volta ao modo da 0.11.
      */
     proprios?: boolean;
+    /**
+     * v0.13.0: as falhas do pacote (a cópia que não grava, um gancho que
+     * rebentou, o SQL por reaplicar), para o registo de erros do software (ex.:
+     * Sentry). \`nivel\`: "erro" é um defeito a corrigir; "aviso", uma situação
+     * esperada mas a acompanhar. Sem a opção, vão para o \`console.error\`.
+     * Nunca deve lançar: um erro aqui é ignorado.
+     */
+    aoFalhar?: (erro: unknown, contexto: {
+        onde: string;
+        nivel: "erro" | "aviso";
+    }) => void;
     /**
      * v0.7.0: chamado em cada mudança de estado de um ticket (evento `estado`
      * do webhook), depois de a cópia se atualizar. Para o software avisar quem
@@ -127,6 +142,13 @@ export interface MudancaDeSugestao {
         id: string;
     } | null;
 }
+/**
+ * A versão do pacote em que o SQL (\`sql/componente-mube.sql\`) mudou por último.
+ * O SQL grava-a em \`mube_estado\`; abaixo dela, o pacote avisa pelo \`aoFalhar\`.
+ */
+export declare const VERSAO_DO_SQL = "0.13.0";
+/** "0.12.1" < "0.13.0", número a número. */
+export declare function versaoAntes(a: string, b: string): boolean;
 export declare function criarRotasMube(config: ConfiguracaoMube): {
     GET: (request: Request, contexto: {
         params: Promise<{
