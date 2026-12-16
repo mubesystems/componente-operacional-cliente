@@ -579,7 +579,7 @@ export function criarRotasMube(config) {
         // ─── v0.9.0: tickets a partir das mensagens (sempre em nome da pessoa da sessão) ───
         if (partes[2] === "mensagens" && partes.length === 5 && ID.test(partes[3]) && partes[4] === "ticket" && ["POST", "PUT", "DELETE"].includes(metodo)) {
             const pedido = metodo === "DELETE" ? {} : await doPedido();
-            const extra = metodo === "POST" ? { impacto: pedido.impacto, titulo: typeof pedido.titulo === "string" ? pedido.titulo : undefined } : metodo === "PUT" ? { numero: pedido.numero } : {};
+            const extra = metodo === "POST" ? { impacto: pedido.impacto, titulo: typeof pedido.titulo === "string" ? pedido.titulo : undefined, mensagens: Array.isArray(pedido.mensagens) ? pedido.mensagens : undefined } : metodo === "PUT" ? { numero: pedido.numero } : {};
             try {
                 const r = await plataforma(metodo, `/conversas/${id}/mensagens/${partes[3]}/ticket`, { utilizador, ...extra });
                 await avisarSoftware(id, await copia.participantesDe(id).catch(() => [quem.id]));
