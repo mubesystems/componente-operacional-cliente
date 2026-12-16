@@ -9,6 +9,7 @@
  *     armazem: armazemSupabase(supabaseComServiceRole),
  *     // conversas: true,   // as conversas com a Mube (v0.6.0), desligadas por omissão
  *     // relatosAbertos: true,   // qualquer pessoa reporta (v0.7.0), desligado por omissão
+ *     // proprios: true,   // cada pessoa vê os seus pedidos (v0.12.0), desligado por omissão
  *   })
  *
  * O navegador só fala com estas rotas; a chave do projeto fica aqui (requisito
@@ -612,11 +613,17 @@ export function criarRotasMube(config) {
             const gestor = Boolean(quem?.gestor);
             // v0.7.0: com `relatosAbertos`, qualquer pessoa com sessão reporta.
             const podeRelatar = liberado || (Boolean(config.relatosAbertos) && Boolean(quem));
-            // v0.8.0: a permissão de Sugestões, à parte do suporte.
-            const comSugestoes = quem ? (quem.sugestoes ?? (await armazem.acessosSugestoes()).includes(quem.id)) : false;
+            // v0.8.0: a permissão de Sugestões, à parte do suporte. Na 0.12, com `proprios`, é o «Ver todos».
+            const escolhaDeTodos = quem ? (quem.todos ?? quem.sugestoes ?? (await armazem.acessosSugestoes()).includes(quem.id)) : false;
+            // v0.12.0: cada pessoa vê os seus; tudo, o gestor e quem tem «Ver todos».
+            const proprios = Boolean(config.proprios && config.relatosAbertos);
+            const veTickets = proprios ? Boolean(quem) : liberado;
+            const veTodos = proprios ? Boolean(quem) && (gestor || escolhaDeTodos) : liberado;
+            const comSugestoes = proprios ? Boolean(quem) : escolhaDeTodos;
+            const veTodasAsSugestoes = proprios ? veTodos : comSugestoes;
             if (metodo === "GET" && caminho === "sessao") {
                 // S65: se já fez o tour, só da cópia do próprio software.
-                const tour = quem && (liberado || gestor) ? await armazem.tour(quem.id).catch(() => null) : null;
+                const tour = quem && (veTickets || gestor) ? await armazem.tour(quem.id).catch(() => null) : null;
                 return json({
                     utilizador: quem ? { id: quem.id, nome: quem.nome ?? null } : null,
                     liberado,
@@ -627,6 +634,9 @@ export function criarRotasMube(config) {
                     conversas: Boolean(config.conversas),
                     relatar: podeRelatar,
                     sugestoes: comSugestoes,
+                    // v0.12.0: vê os tickets (os seus, ou todos com `todos`).
+                    tickets: veTickets,
+                    todos: veTodos,
                 });
             }
             if (!quem)
@@ -650,7 +660,15 @@ export function criarRotasMube(config) {
                     const escolhas = new Map((await armazem.liberados()).map((l) => [l.id, l]));
                     const veSugestoes = new Set(await armazem.acessosSugestoes());
                     return json({
-                        equipa: equipa.map((p) => ({ ...p, liberado: escolhas.has(p.id), drive: escolhas.get(p.id)?.drive ?? false, credenciais: escolhas.get(p.id)?.credenciais ?? false, sugestoes: veSugestoes.has(p.id) })),
+                        proprios,
+                        equipa: equipa.map((p) => ({
+                            ...p,
+                            liberado: escolhas.has(p.id),
+                            drive: escolhas.get(p.id)?.drive ?? false,
+                            credenciais: escolhas.get(p.id)?.credenciais ?? false,
+                            sugestoes: veSugestoes.has(p.id),
+                            todos: veSugestoes.has(p.id),
+                        })),
                     });
                 }
                 if (metodo === "PUT") {
@@ -677,9 +695,10 @@ export function criarRotasMube(config) {
                         }),
                     });
                     await armazem.definirLiberados(escolhidos);
-                    // Sem o campo (pacote anterior), a permissão de Sugestões não muda.
-                    if (Array.isArray(pedido.sugestoes))
-                        await armazem.definirAcessosSugestoes(pedido.sugestoes.filter((id) => typeof id === "string" && daEquipa.has(id)));
+                    // Sem o campo (pacote anterior), a permissão de Sugestões («Ver todos» na 0.12) não muda.
+                    const todos = Array.isArray(pedido.todos) ? pedido.todos : pedido.sugestoes;
+                    if (Array.isArray(todos))
+                        await armazem.definirAcessosSugestoes(todos.filter((id) => typeof id === "string" && daEquipa.has(id)));
                     return json({ liberados: escolhidos.length, comDrive: escolhidos.filter((a) => a.drive).length, comCredenciais: escolhidos.filter((a) => a.credenciais).length });
                 }
             }
@@ -715,7 +734,16 @@ export function criarRotasMube(config) {
                 if (metodo === "GET") {
                     if (!comSugestoes)
                         throw new Falha(403, "sem_permissao", "Não tem acesso às sugestões deste projeto.");
-                    return json(await plataforma("GET", `/${caminho}`));
+                    const r = (await plataforma("GET", `/${caminho}`));
+                    if (veTodasAsSugestoes)
+                        return json(r);
+                    // v0.12.0: só as que a pessoa fez.
+                    const sua = (sg) => sg?.sugerido_por?.id === quem.id;
+                    if (Array.isArray(r.sugestoes))
+                        return json({ ...r, sugestoes: r.sugestoes.filter(sua) });
+                    if (r.sugestao && !sua(r.sugestao))
+                        throw new Falha(404, "sugestao_inexistente", "Essa sugestão não existe.");
+                    return json(r);
                 }
                 if (metodo === "POST" && segmentos.length === 1) {
                     if (!comSugestoes && !config.relatosAbertos)
@@ -730,20 +758,30 @@ export function criarRotasMube(config) {
             }
             if (!liberado && comSugestoes && metodo === "POST" && caminho === "ficheiros")
                 return json(await enviarFicheiro(request, utilizador, "relato"), 201);
-            if (!liberado)
+            if (!liberado && !veTickets)
                 throw new Falha(403, "nao_liberado", "Não tem acesso ao suporte deste projeto.");
             const partes = caminho.split("/");
+            // v0.12.0: sem «Ver todos», só os tickets que a pessoa reportou (ou a que juntou um relato).
+            const doProprio = (t) => Boolean(t) && (t.relatado_por?.id === quem.id || (t.relatos ?? []).some((r) => r.utilizador?.id === quem.id));
+            const exigirOSeu = async (numero) => {
+                if (veTodos)
+                    return;
+                if (!doProprio(await armazem.ticket(numero)))
+                    throw new Falha(404, "ticket_inexistente", "Esse ticket não existe.");
+            };
             // Tickets: lidos da cópia; o detalhe tenta a plataforma primeiro.
             if (metodo === "GET" && caminho === "tickets") {
                 if (!(await armazem.sincronizado()))
                     await sincronizar().catch(() => undefined);
-                const [tickets, avisos] = await Promise.all([armazem.tickets(), armazem.notificacoes(quem.id, 300)]);
-                const paraEle = filtroDosAvisos(tickets, quem.id, gestor);
+                const [todosOsTickets, avisos] = await Promise.all([armazem.tickets(), armazem.notificacoes(quem.id, 300)]);
+                const paraEle = filtroDosAvisos(todosOsTickets, quem.id, gestor);
                 const porLer = new Set(avisos.filter((n) => !n.lida && n.ticket_numero && paraEle(n)).map((n) => n.ticket_numero));
+                const tickets = veTodos ? todosOsTickets : todosOsTickets.filter(doProprio);
                 return json({ tickets: tickets.map((t) => ({ ...t, nao_lido: porLer.has(t.numero) })) });
             }
             if (metodo === "GET" && partes[0] === "tickets" && partes.length === 2) {
                 const numero = Number(partes[1]);
+                await exigirOSeu(numero);
                 try {
                     return json({ ticket: await atualizarTicket(numero), defasado: false });
                 }
@@ -758,6 +796,7 @@ export function criarRotasMube(config) {
             if (metodo === "POST" && caminho === "relatos")
                 return await relatar(await corpo(), true);
             if (metodo === "POST" && partes[0] === "tickets" && partes.length === 3 && ["comentarios", "aceite", "recusa"].includes(partes[2])) {
+                await exigirOSeu(Number(partes[1]));
                 const r = await plataforma("POST", `/${caminho}`, await corpo());
                 await atualizarTicket(Number(partes[1])).catch(() => undefined);
                 return json(r, partes[2] === "comentarios" ? 201 : 200);

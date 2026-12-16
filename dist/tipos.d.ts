@@ -202,6 +202,11 @@ export interface Utilizador {
     credenciais?: boolean;
     /** Vê as sugestões (v0.8.0). Sem este campo, vale a escolha feita em "Acessos" (por omissão, não). */
     sugestoes?: boolean;
+    /**
+     * v0.12.0, com `proprios`: vê os tickets e as sugestões de toda a equipa, e não
+     * só os seus. Sem este campo, vale a escolha feita em "Acessos" («Ver todos»); o gestor vê sempre.
+     */
+    todos?: boolean;
     /** Gere os acessos ao suporte (vê o separador "Acessos"). */
     gestor?: boolean;
     /**
@@ -245,14 +250,21 @@ export interface Sessao {
     relatar?: boolean;
     /** Vê a secção das sugestões (v0.8.0): uma permissão à parte do suporte, escolhida em Acessos. */
     sugestoes?: boolean;
+    /** v0.12.0: vê o separador dos tickets (com `proprios`, toda a gente com sessão vê os seus). Sem o campo, vale `liberado`. */
+    tickets?: boolean;
+    /** v0.12.0: vê os tickets e as sugestões de toda a equipa; sem isto, só os seus. */
+    todos?: boolean;
 }
 export type EstadoDoTour = "concluido" | "dispensado";
 export interface Acessos {
+    /** v0.12.0: cada pessoa vê os seus pedidos; as colunas são «Ver todos», Drive e Credenciais. */
+    proprios?: boolean;
     equipa: (PessoaDaEquipa & {
         liberado: boolean;
         drive: boolean;
         credenciais: boolean;
         sugestoes?: boolean;
+        todos?: boolean;
     })[];
 }
 /** Um pedido da equipa da Mube por responder (S63). */

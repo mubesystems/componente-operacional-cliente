@@ -528,6 +528,13 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.11.1 para a 0.12.0
+
+- **Sem SQL novo.**
+- **`proprios: true`** em `criarRotasMube` (pede `relatosAbertos`; desligado por omissão): cada pessoa com sessão vê e acompanha os seus pedidos — os tickets que reportou (ou a que juntou um relato) e as sugestões que fez. Ver os de toda a equipa, tickets e sugestões juntos, é o «Ver todos» em Acessos (guardado onde ficava a permissão de Sugestões; `todos` no `utilizador()` sobrepõe-se); o gestor vê sempre tudo. `liberado` passa a querer dizer só que a pessoa escreve na plataforma (comentar, aceitar, recusar) — o software liberta-a antes de escrever — e a Drive e as credenciais escolhem-se uma a uma. A sessão traz `tickets` e `todos`. Um ticket ou uma sugestão de outra pessoa responde `404`.
+- **Acessos:** cada coluna tem «Todos» / «Nenhum», só para quem está na lista (com uma procura, só os encontrados). Com `proprios`, as colunas são «Ver todos», «Drive» e «Credenciais». Saiu o «Dar a todos» do topo; o texto explica cada coluna; «Descartar» repõe também as Sugestões.
+- **Tickets das conversas:** `criarTicket` aceita várias mensagens (a mais antiga cria o ticket e as outras juntam-se no mesmo pedido); com uma só, como antes.
+
 ### Da 0.11.0 para a 0.11.1
 
 - **Sem SQL novo.**

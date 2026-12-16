@@ -24,6 +24,8 @@ interface Contexto {
 }
 /** v0.7.0: pode reportar (quem está liberado ou, com `relatosAbertos`, qualquer pessoa com sessão). */
 export declare const podeRelatar: (s: Sessao | null | undefined) => boolean;
+/** v0.12.0: vê os tickets (com `proprios` no servidor, toda a gente vê os seus). Sem o campo, vale `liberado`. */
+export declare const veTickets: (s: Sessao | null | undefined) => boolean;
 export declare const useSuporte: () => Contexto;
 type Tema = "claro" | "escuro" | "auto";
 /**

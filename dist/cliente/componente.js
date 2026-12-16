@@ -15,6 +15,8 @@ import { Botao, BotaoIcone, Camada, Icone, Janela, Vazio } from "./ui.js";
 const SEPARADORES = ["tickets", "sugestoes", "drive", "credenciais", "notificacoes", "acessos"];
 /** v0.7.0: pode reportar (quem está liberado ou, com `relatosAbertos`, qualquer pessoa com sessão). */
 export const podeRelatar = (s) => Boolean(s?.utilizador && (s.relatar ?? s.liberado));
+/** v0.12.0: vê os tickets (com `proprios` no servidor, toda a gente vê os seus). Sem o campo, vale `liberado`. */
+export const veTickets = (s) => Boolean(s?.utilizador && (s.tickets ?? s.liberado));
 const Ctx = createContext(null);
 export const useSuporte = () => {
     const c = useContext(Ctx);
@@ -84,7 +86,7 @@ function carregarSessao(m) {
         if (m.pedidoDeSessao !== pedido)
             return; // houve um recarregar entretanto
         mudar(m, { sessao: s });
-        if (s.liberado)
+        if (veTickets(s))
             m.recarregarAvisos();
     })
         .catch(() => {
@@ -97,7 +99,7 @@ function carregarSessao(m) {
 }
 // As novidades chegam à cópia por webhook; aqui só se volta a ler.
 function acertarRelogio(m) {
-    const cadencia = m.estado.sessao?.liberado && m.cadencias.size ? Math.min(...m.cadencias.values()) : null;
+    const cadencia = veTickets(m.estado.sessao) && m.cadencias.size ? Math.min(...m.cadencias.values()) : null;
     if (m.relogio && m.relogio.cadencia === cadencia)
         return;
     if (m.relogio)
@@ -237,24 +239,16 @@ function Superficie({ motor, sessao, rotulo, modo, aoFechar, sugestoes = false, 
     const porLer = avisos.filter((a) => !a.lida).length;
     // O gestor sem acesso ao suporte só vê os Acessos (pode dar acesso a si próprio).
     const separadores = [
-        ...(sessao.liberado
-            ? [
-                { valor: "tickets", rotulo: "Tickets", icone: "Kanban" },
-            ]
-            : []),
+        ...(veTickets(sessao) ? [{ valor: "tickets", rotulo: "Tickets", icone: "Kanban" }] : []),
         // v0.8.0: uma permissão à parte do suporte, escolhida em Acessos.
         ...(sessao.sugestoes ? [{ valor: "sugestoes", rotulo: "Sugestões", icone: "Ideia" }] : []),
-        ...(sessao.liberado
-            ? [
-                // Sem acesso à Drive (escolha do gestor em Acessos), o separador não aparece.
-                ...(sessao.drive ? [{ valor: "drive", rotulo: "Drive", icone: "Folder" }] : []),
-                // S63: as credenciais, também por escolha do gestor.
-                ...(sessao.credenciais
-                    ? [{ valor: "credenciais", rotulo: "Credenciais", icone: "Key", n: avisos.filter((a) => !a.lida && a.tipo === "credencial").length }]
-                    : []),
-                { valor: "notificacoes", rotulo: "Notificações", icone: "Bell", n: porLer },
-            ]
+        // Sem acesso à Drive (escolha do gestor em Acessos), o separador não aparece.
+        ...(sessao.liberado && sessao.drive ? [{ valor: "drive", rotulo: "Drive", icone: "Folder" }] : []),
+        // S63: as credenciais, também por escolha do gestor.
+        ...(sessao.liberado && sessao.credenciais
+            ? [{ valor: "credenciais", rotulo: "Credenciais", icone: "Key", n: avisos.filter((a) => !a.lida && a.tipo === "credencial").length }]
             : []),
+        ...(veTickets(sessao) ? [{ valor: "notificacoes", rotulo: "Notificações", icone: "Bell", n: porLer }] : []),
         ...(sessao.gestor ? [{ valor: "acessos", rotulo: "Acessos", icone: "Users" }] : []),
     ];
     const principais = separadores.filter((s) => s.valor !== "acessos");
@@ -286,10 +280,10 @@ function Superficie({ motor, sessao, rotulo, modo, aoFechar, sugestoes = false, 
         },
         sugestoes,
     };
-    return (_jsxs(Ctx.Provider, { value: contexto, children: [_jsxs("aside", { className: "mube:hidden mube:w-60 mube:shrink-0 mube:flex-col mube:border-r mube:border-border mube:bg-background mube:md:flex", children: [_jsxs("div", { "data-mube-tour": "suporte", className: "mube:flex mube:h-14 mube:items-center mube:gap-2 mube:pr-2 mube:pl-4", children: [_jsx("span", { className: "mube:flex mube:size-7 mube:items-center mube:justify-center mube:rounded-lg mube:bg-primary mube:text-primary-foreground", children: _jsx(Icone, { nome: "Comment" }) }), _jsx("h1", { className: "mube:flex-1 mube:truncate mube:text-label-strong mube:text-foreground", children: rotulo }), aoFechar && _jsx(BotaoIcone, { icone: "X", rotulo: "Fechar", onClick: aoFechar })] }), (sessao.liberado || sessao.gestor || sessao.sugestoes) && (_jsxs("nav", { "aria-label": "Sec\u00E7\u00F5es do suporte", className: "mube:flex mube:flex-1 mube:flex-col mube:gap-0.5 mube:px-2 mube:pt-2 mube:pb-3", children: [principais.map((s) => (_jsx(ItemLateral, { ...s, ativo: atual === s.valor, aoEscolher: () => contexto.abrirSeparador(s.valor) }, s.valor))), gestao.length > 0 && principais.length > 0 && _jsx("span", { "aria-hidden": true, className: "mube:mx-3 mube:my-2 mube:h-px mube:bg-border" }), gestao.map((s) => (_jsx(ItemLateral, { ...s, ativo: atual === s.valor, aoEscolher: () => contexto.abrirSeparador(s.valor) }, s.valor)))] })), (sessao.liberado || sessao.gestor) && estadoDoTour && (_jsx("div", { className: "mube:mt-auto mube:px-2 mube:pb-2", children: _jsxs("button", { type: "button", onClick: () => setEmTour(true), className: "mube:flex mube:h-9 mube:w-full mube:items-center mube:gap-2.5 mube:rounded-lg mube:px-3 mube:text-left mube:text-label-sm mube:text-muted-foreground mube:transition-colors mube:duration-150 mube:hover:bg-muted mube:hover:text-foreground mube:focus-visible:shadow-focus", children: [_jsx(Icone, { nome: "Play" }), "Rever o tour"] }) }))] }), _jsxs("div", { className: "mube:flex mube:min-w-0 mube:flex-1 mube:flex-col", children: [_jsxs("header", { className: "mube:flex mube:h-14 mube:shrink-0 mube:items-center mube:gap-2 mube:border-b mube:border-border mube:pr-3 mube:pl-4 mube:md:hidden", children: [_jsx("h1", { "data-mube-tour": "suporte", className: "mube:flex-1 mube:text-h4 mube:text-foreground", children: rotulo }), estadoDoTour && (sessao.liberado || sessao.gestor) && _jsx(BotaoIcone, { icone: "Play", rotulo: "Rever o tour", onClick: () => setEmTour(true) }), aoFechar && _jsx(BotaoIcone, { icone: "X", rotulo: "Fechar", onClick: aoFechar })] }), !sessao.liberado && !sessao.gestor && !sessao.sugestoes ? (podeRelatar(sessao) ? (_jsxs(_Fragment, { children: [_jsx(Vazio, { icone: "Inbox", titulo: sugestoes ? "Reportar um problema ou dar uma sugestão" : "Reportar um problema", texto: "A equipa da Mube recebe o que enviar. Para acompanhar os pedidos aqui, pe\u00E7a acesso a quem gere o software na sua empresa.", acao: _jsx(Botao, { onClick: () => setRelatoAberto(true), children: sugestoes ? "Novo relato ou sugestão" : "Reportar um problema" }) }), relatoAberto && _jsx(NovoRelato, { aoFechar: () => setRelatoAberto(false), aoCriar: () => undefined })] })) : (_jsx(Vazio, { icone: "Inbox", titulo: "Sem acesso ao suporte deste projeto", texto: "Pe\u00E7a a quem gere o software na sua empresa para lhe dar acesso. Depois disso, pode reportar problemas e acompanhar os pedidos aqui." }))) : (_jsxs(_Fragment, { children: [_jsxs("main", { className: "mube:flex mube:min-h-0 mube:flex-1 mube:flex-col", children: [atual === "tickets" && _jsx(Tickets, {}), atual === "sugestoes" && _jsx(Sugestoes, {}), atual === "drive" && _jsx(Drive, {}), atual === "credenciais" && _jsx(Credenciais, {}), atual === "notificacoes" && _jsx(Notificacoes, {}), atual === "acessos" && _jsx(Acessos, {})] }), separadores.length > 1 && (_jsx("nav", { "aria-label": "Sec\u00E7\u00F5es do suporte", className: "mube:flex mube:shrink-0 mube:border-t mube:border-border mube:bg-card mube:md:hidden", children: separadores.map((s) => {
+    return (_jsxs(Ctx.Provider, { value: contexto, children: [_jsxs("aside", { className: "mube:hidden mube:w-60 mube:shrink-0 mube:flex-col mube:border-r mube:border-border mube:bg-background mube:md:flex", children: [_jsxs("div", { "data-mube-tour": "suporte", className: "mube:flex mube:h-14 mube:items-center mube:gap-2 mube:pr-2 mube:pl-4", children: [_jsx("span", { className: "mube:flex mube:size-7 mube:items-center mube:justify-center mube:rounded-lg mube:bg-primary mube:text-primary-foreground", children: _jsx(Icone, { nome: "Comment" }) }), _jsx("h1", { className: "mube:flex-1 mube:truncate mube:text-label-strong mube:text-foreground", children: rotulo }), aoFechar && _jsx(BotaoIcone, { icone: "X", rotulo: "Fechar", onClick: aoFechar })] }), (veTickets(sessao) || sessao.gestor || sessao.sugestoes) && (_jsxs("nav", { "aria-label": "Sec\u00E7\u00F5es do suporte", className: "mube:flex mube:flex-1 mube:flex-col mube:gap-0.5 mube:px-2 mube:pt-2 mube:pb-3", children: [principais.map((s) => (_jsx(ItemLateral, { ...s, ativo: atual === s.valor, aoEscolher: () => contexto.abrirSeparador(s.valor) }, s.valor))), gestao.length > 0 && principais.length > 0 && _jsx("span", { "aria-hidden": true, className: "mube:mx-3 mube:my-2 mube:h-px mube:bg-border" }), gestao.map((s) => (_jsx(ItemLateral, { ...s, ativo: atual === s.valor, aoEscolher: () => contexto.abrirSeparador(s.valor) }, s.valor)))] })), (veTickets(sessao) || sessao.gestor) && estadoDoTour && (_jsx("div", { className: "mube:mt-auto mube:px-2 mube:pb-2", children: _jsxs("button", { type: "button", onClick: () => setEmTour(true), className: "mube:flex mube:h-9 mube:w-full mube:items-center mube:gap-2.5 mube:rounded-lg mube:px-3 mube:text-left mube:text-label-sm mube:text-muted-foreground mube:transition-colors mube:duration-150 mube:hover:bg-muted mube:hover:text-foreground mube:focus-visible:shadow-focus", children: [_jsx(Icone, { nome: "Play" }), "Rever o tour"] }) }))] }), _jsxs("div", { className: "mube:flex mube:min-w-0 mube:flex-1 mube:flex-col", children: [_jsxs("header", { className: "mube:flex mube:h-14 mube:shrink-0 mube:items-center mube:gap-2 mube:border-b mube:border-border mube:pr-3 mube:pl-4 mube:md:hidden", children: [_jsx("h1", { "data-mube-tour": "suporte", className: "mube:flex-1 mube:text-h4 mube:text-foreground", children: rotulo }), estadoDoTour && (veTickets(sessao) || sessao.gestor) && _jsx(BotaoIcone, { icone: "Play", rotulo: "Rever o tour", onClick: () => setEmTour(true) }), aoFechar && _jsx(BotaoIcone, { icone: "X", rotulo: "Fechar", onClick: aoFechar })] }), !veTickets(sessao) && !sessao.gestor && !sessao.sugestoes ? (podeRelatar(sessao) ? (_jsxs(_Fragment, { children: [_jsx(Vazio, { icone: "Inbox", titulo: sugestoes ? "Reportar um problema ou dar uma sugestão" : "Reportar um problema", texto: "A equipa da Mube recebe o que enviar. Para acompanhar os pedidos aqui, pe\u00E7a acesso a quem gere o software na sua empresa.", acao: _jsx(Botao, { onClick: () => setRelatoAberto(true), children: sugestoes ? "Novo relato ou sugestão" : "Reportar um problema" }) }), relatoAberto && _jsx(NovoRelato, { aoFechar: () => setRelatoAberto(false), aoCriar: () => undefined })] })) : (_jsx(Vazio, { icone: "Inbox", titulo: "Sem acesso ao suporte deste projeto", texto: "Pe\u00E7a a quem gere o software na sua empresa para lhe dar acesso. Depois disso, pode reportar problemas e acompanhar os pedidos aqui." }))) : (_jsxs(_Fragment, { children: [_jsxs("main", { className: "mube:flex mube:min-h-0 mube:flex-1 mube:flex-col", children: [atual === "tickets" && _jsx(Tickets, {}), atual === "sugestoes" && _jsx(Sugestoes, {}), atual === "drive" && _jsx(Drive, {}), atual === "credenciais" && _jsx(Credenciais, {}), atual === "notificacoes" && _jsx(Notificacoes, {}), atual === "acessos" && _jsx(Acessos, {})] }), separadores.length > 1 && (_jsx("nav", { "aria-label": "Sec\u00E7\u00F5es do suporte", className: "mube:flex mube:shrink-0 mube:border-t mube:border-border mube:bg-card mube:md:hidden", children: separadores.map((s) => {
                                     const ativo = atual === s.valor;
                                     return (_jsxs("button", { type: "button", "data-mube-tour": s.valor, "aria-current": ativo ? "page" : undefined, onClick: () => contexto.abrirSeparador(s.valor), className: `mube:relative mube:flex mube:h-14 mube:flex-1 mube:flex-col mube:items-center mube:justify-center mube:gap-1 mube:text-label-sm mube:transition-colors ${ativo ? "mube:text-foreground" : "mube:text-muted-foreground"}`, children: [_jsx(Icone, { nome: s.icone, tamanho: 18 }), s.rotulo, s.n ? _jsx("span", { className: "mube:absolute mube:top-2 mube:left-[calc(50%+6px)] mube:size-2 mube:rounded-full mube:bg-primary" }) : null] }, s.valor));
-                                }) }))] }))] }), !estadoDoTour && !emTour && (sessao.liberado || sessao.gestor) && (_jsx(Camada, { children: _jsx(BannerDoTour, { aoComecar: () => setEmTour(true), aoDispensar: () => marcarTour("dispensado") }) })), emTour && (_jsx(Camada, { children: _jsx(Tour, { secoes: ["suporte", ...separadores.map((s) => s.valor)], aoSair: () => setEmTour(false), aoConcluir: () => {
+                                }) }))] }))] }), !estadoDoTour && !emTour && (veTickets(sessao) || sessao.gestor) && (_jsx(Camada, { children: _jsx(BannerDoTour, { aoComecar: () => setEmTour(true), aoDispensar: () => marcarTour("dispensado") }) })), emTour && (_jsx(Camada, { children: _jsx(Tour, { secoes: ["suporte", ...separadores.map((s) => s.valor)], aoSair: () => setEmTour(false), aoConcluir: () => {
                         setEmTour(false);
                         marcarTour("concluido");
                     } }) }))] }));
@@ -329,7 +323,7 @@ export function useNovidadesMube({ base = "/api/mube" } = {}) {
         /** Ainda a saber quem é. */
         aCarregar: !sessao,
         /** Liberado para o suporte ou gestor dos acessos: o item do menu aparece. */
-        acesso: Boolean(sessao?.utilizador && (sessao.liberado || sessao.gestor)),
+        acesso: Boolean(sessao?.utilizador && (veTickets(sessao) || sessao.gestor)),
         porLer: avisos.filter((a) => !a.lida).length,
         /** O aviso mais recente por ler (para uma pista no menu, se quiser). */
         ultimo: avisos.find((a) => !a.lida) ?? null,
@@ -546,7 +540,7 @@ export function RelatarMube({ base = "/api/mube", href = "/suporte", atalho = AT
     }
     return (
     // Só dá a classe (e o tema) à janela, que abre por portal no fim da página.
-    _jsx("div", { className: `mube-c ${escuro ? "mube-escuro" : ""}`, style: { display: "contents" }, children: _jsx(Ctx.Provider, { value: contexto, children: _jsx(NovoRelato, { tipoInicial: pedido?.tipo, pagina: pagina, aoFechar: fechar, aoCriar: () => sessao?.liberado && recarregarAvisos() }, pedido?.vez ?? 0) }) }));
+    _jsx("div", { className: `mube-c ${escuro ? "mube-escuro" : ""}`, style: { display: "contents" }, children: _jsx(Ctx.Provider, { value: contexto, children: _jsx(NovoRelato, { tipoInicial: pedido?.tipo, pagina: pagina, aoFechar: fechar, aoCriar: () => veTickets(sessao) && recarregarAvisos() }, pedido?.vez ?? 0) }) }));
 }
 // ─── A janela flutuante (a forma antiga) ─────────────────────────────────────
 /**

@@ -99,7 +99,12 @@ export function criarApi(base) {
         marcarConversaLida: (conversaId, ate) => pedir("POST", `conversas/${conversaId}/lidas`, ate ? { ate } : {}),
         abrirIndividual: (pessoaId) => pedir("POST", "conversas/individual", { pessoaId }),
         // v0.9.0: tickets a partir das mensagens.
-        criarTicket: (conversaId, mensagemId, impacto, titulo) => pedir("POST", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { impacto, ...(titulo ? { titulo } : {}) }),
+        // v0.11.2: `outras` entram no mesmo ticket, no mesmo pedido.
+        criarTicket: (conversaId, mensagemId, impacto, titulo, outras = []) => pedir("POST", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, {
+            impacto,
+            ...(titulo ? { titulo } : {}),
+            ...(outras.length ? { mensagens: outras } : {}),
+        }),
         acrescentarATicket: (conversaId, mensagemId, numero) => pedir("PUT", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, { numero }),
         desligarTicket: (conversaId, mensagemId) => pedir("DELETE", `conversas/${conversaId}/mensagens/${mensagemId}/ticket`, {}),
         ticketsDaConversa: (conversaId) => pedir("GET", `conversas/${conversaId}/tickets`),

@@ -9,6 +9,7 @@
  *     armazem: armazemSupabase(supabaseComServiceRole),
  *     // conversas: true,   // as conversas com a Mube (v0.6.0), desligadas por omissão
  *     // relatosAbertos: true,   // qualquer pessoa reporta (v0.7.0), desligado por omissão
+ *     // proprios: true,   // cada pessoa vê os seus pedidos (v0.12.0), desligado por omissão
  *   })
  *
  * O navegador só fala com estas rotas; a chave do projeto fica aqui (requisito
@@ -77,6 +78,16 @@ export interface ConfiguracaoMube {
      * recebe `403 nao_liberado`, como até à 0.6.
      */
     relatosAbertos?: boolean;
+    /**
+     * v0.12.0: cada pessoa vê e acompanha os seus pedidos — os tickets que
+     * reportou e as sugestões que fez. Ver os de toda a equipa (tickets e
+     * sugestões, um só acesso) é escolha do gestor em "Acessos" («Ver todos»,
+     * guardada onde ficava a permissão de Sugestões); o gestor vê sempre tudo.
+     * `liberado` passa a dizer só que a pessoa escreve na plataforma (comentar,
+     * aceitar, recusar) e é a base da Drive e das credenciais, escolhidas uma a
+     * uma. Pede `relatosAbertos`. **Desligado por omissão**: sem a opção, como na 0.11.
+     */
+    proprios?: boolean;
     /**
      * v0.7.0: chamado em cada mudança de estado de um ticket (evento `estado`
      * do webhook), depois de a cópia se atualizar. Para o software avisar quem

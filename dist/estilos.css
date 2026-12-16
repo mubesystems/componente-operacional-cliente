@@ -8,6 +8,7 @@
   --mube-container-sm: 24rem;
   --mube-container-4xl: 56rem;
   --mube-font-weight-normal: 400;
+  --mube-font-weight-medium: 500;
   --mube-font-weight-semibold: 600;
   --mube-font-weight-extrabold: 800;
   --mube-tracking-wide: 0.025em;
@@ -1508,6 +1509,10 @@
   --tw-font-weight: var(--mube-font-weight-extrabold);
   font-weight: var(--mube-font-weight-extrabold);
 }
+.mube\:font-medium {
+  --tw-font-weight: var(--mube-font-weight-medium);
+  font-weight: var(--mube-font-weight-medium);
+}
 .mube\:font-normal {
   --tw-font-weight: var(--mube-font-weight-normal);
   font-weight: var(--mube-font-weight-normal);
@@ -1831,6 +1836,13 @@
     }
   }
 }
+.mube\:hover\:bg-background {
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--background);
+    }
+  }
+}
 .mube\:hover\:bg-black\/70 {
   &:hover {
     @media (hover: hover) {
@@ -2019,6 +2031,24 @@
 .mube\:disabled\:opacity-40 {
   &:disabled {
     opacity: 40%;
+  }
+}
+.mube\:disabled\:hover\:bg-transparent {
+  &:disabled {
+    &:hover {
+      @media (hover: hover) {
+        background-color: transparent;
+      }
+    }
+  }
+}
+.mube\:disabled\:hover\:no-underline {
+  &:disabled {
+    &:hover {
+      @media (hover: hover) {
+        text-decoration-line: none;
+      }
+    }
   }
 }
 .mube\:has-\[\:focus-visible\]\:shadow-focus {

@@ -438,10 +438,18 @@ export function useMensagensMube(conversaId, { base = "/api/mube" } = {}) {
     // ─── v0.9.0: tickets a partir das mensagens ───────────────────────────────
     // A plataforma responde já; o estado do ticket chega na mensagem (relê-se o fio).
     /** Cria o ticket desta mensagem (só com `pode_criar_tickets`). Devolve o código, ex.: «INF-26». */
-    const criarTicket = useCallback(async (mensagemId, impacto, titulo) => {
+    /**
+     * Cria o ticket de uma mensagem ou de várias (v0.11.2): com várias, é um só
+     * pedido — a mais antiga cria-o e as outras juntam-se, sem passos a meio
+     * (antes, a sugestão via o ticket acabado de criar como «o mesmo problema»).
+     */
+    const criarTicket = useCallback(async (mensagens, impacto, titulo) => {
         if (!fio || !conversaId)
             throw new ErroDoSuporte("Nenhuma conversa aberta.", "sem_conversa", 0);
-        const r = await m.api.criarTicket(conversaId, mensagemId, impacto, titulo);
+        const [mensagemId, ...outras] = typeof mensagens === "string" ? [mensagens] : [...new Set(mensagens)];
+        if (!mensagemId)
+            throw new ErroDoSuporte("Escolha as mensagens.", "sem_mensagens", 0);
+        const r = await m.api.criarTicket(conversaId, mensagemId, impacto, titulo, outras);
         await recarregarFio(m, conversaId, fio);
         return { codigo: r.ticket.codigo, numero: r.ticket.numero, repetido: r.repetido };
     }, [m, fio, conversaId]);

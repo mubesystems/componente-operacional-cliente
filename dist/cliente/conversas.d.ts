@@ -86,7 +86,7 @@ export declare function useMensagensMube(conversaId: string | null, { base }?: {
     editar: (mensagemId: string, corpo: string) => Promise<void>;
     apagar: (mensagemId: string) => Promise<void>;
     marcarLida: () => Promise<void>;
-    criarTicket: (mensagemId: string, impacto: ImpactoMube, titulo?: string) => Promise<{
+    criarTicket: (mensagens: string | string[], impacto: ImpactoMube, titulo?: string) => Promise<{
         codigo: string;
         numero: number;
         repetido: boolean;

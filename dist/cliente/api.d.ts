@@ -126,8 +126,9 @@ export declare function criarApi(base: string): {
         conversa: ConversaMube;
         criada: boolean;
     }>;
-    criarTicket: (conversaId: string, mensagemId: string, impacto: ImpactoMube, titulo?: string) => Promise<{
+    criarTicket: (conversaId: string, mensagemId: string, impacto: ImpactoMube, titulo?: string, outras?: string[]) => Promise<{
         repetido: boolean;
+        juntadas?: number;
         ticket: {
             numero: number;
             codigo: string;

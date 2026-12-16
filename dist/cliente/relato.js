@@ -1,7 +1,7 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSuporte } from "./componente.js";
+import { useSuporte, veTickets } from "./componente.js";
 import { Ficheiro } from "./ficheiros.js";
 import { Botao, BotaoIcone, Icone, Janela, Rodinha, tamanho } from "./ui.js";
 export function useEnvios(api) {
@@ -336,7 +336,7 @@ export function NovoRelato({ aoFechar, aoCriar, soSugestao = false, tipoInicial,
     }
     if (criado) {
         // Quem não está liberado (relatos abertos, v0.7.0) não vê os tickets: só "Fechar".
-        const veOTicket = sugestao ? sessao.sugestoes === true : sessao.liberado;
+        const veOTicket = sugestao ? sessao.sugestoes === true : veTickets(sessao);
         return (_jsx(Janela, { titulo: sugestao ? "Sugestão enviada" : "Relato enviado", aoFechar: aoFechar, rodape: veOTicket ? (_jsxs(_Fragment, { children: [_jsx(Botao, { estilo: "secundario", onClick: aoFechar, children: "Fechar" }), _jsx(Botao, { "data-principal": true, onClick: () => {
                             aoFechar();
                             if (sugestao)
