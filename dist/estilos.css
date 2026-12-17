@@ -643,6 +643,9 @@
 .mube\:min-h-24 {
   min-height: calc(var(--mube-spacing) * 24);
 }
+.mube\:min-h-28 {
+  min-height: calc(var(--mube-spacing) * 28);
+}
 .mube\:min-h-\[76px\] {
   min-height: 76px;
 }
@@ -854,6 +857,9 @@
 }
 .mube\:resize-none {
   resize: none;
+}
+.mube\:resize-y {
+  resize: vertical;
 }
 .mube\:snap-x {
   scroll-snap-type: x var(--tw-scroll-snap-strictness);
@@ -2394,6 +2400,13 @@
     }
   }
 }
+.mube\:hover\:opacity-85 {
+  &:hover {
+    @media (hover: hover) {
+      opacity: 85%;
+    }
+  }
+}
 .mube\:hover\:shadow-soft-2 {
   &:hover {
     @media (hover: hover) {
@@ -2551,6 +2564,11 @@
 .mube\:max-md\:hidden {
   @media (width < 48rem) {
     display: none;
+  }
+}
+.mube\:max-md\:max-w-\[70\%\] {
+  @media (width < 48rem) {
+    max-width: 70%;
   }
 }
 .mube\:max-md\:min-w-\[84\%\] {

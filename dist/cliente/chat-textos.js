@@ -34,6 +34,16 @@ export const TEXTOS = {
     team_section: "Equipa da Mube",
     // Tickets a partir das mensagens (componente v0.9.0).
     ticket_create: "Criar ticket…",
+    /** v0.16.0: o botão preto à esquerda do compositor e o atalho ao lado do balão. */
+    report_problem: "Reportar um problema",
+    report_hint: "Fica nesta conversa: a descrição vai como mensagem e o ticket fica ligado a ela.",
+    report_description: "O que aconteceu?",
+    report_placeholder: "O que aconteceu? O que estava a fazer quando o problema apareceu?",
+    report_files: "Anexos",
+    report_add_files: "Juntar ficheiros (imagens, vídeo, PDF)",
+    report_not_sent: "O problema não foi enviado. Tente de novo.",
+    report_no_ticket: "A descrição ficou na conversa, mas o ticket não foi criado. Use o ícone de ticket ao lado da mensagem.",
+    ticket_from_message: "Criar ticket com esta mensagem",
     ticket_create_confirm: "Criar ticket",
     ticket_creating: "A criar o ticket…",
     ticket_impact: "Qual é o impacto?",

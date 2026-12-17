@@ -49,7 +49,7 @@ A chave mostra-se **uma vez** ao ser criada. Guarda-a já nas variáveis do proj
 ### 3.1 O pacote
 
 ```bash
-pnpm add github:mubesystems/componente-operacional-cliente#v0.15.0
+pnpm add github:mubesystems/componente-operacional-cliente#v0.16.0
 ```
 
 Usa sempre a **última tag** do repositório ([lista de versões](https://github.com/mubesystems/componente-operacional-cliente/tags)). Não é preciso `.npmrc` nem token.
@@ -556,6 +556,13 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 2. `pnpm add github:mubesystems/componente-operacional-cliente#v<versão>`.
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
+
+### Da 0.15.0 para a 0.16.0
+
+- **Sem SQL novo** nem mudanças no software: tudo no `ConversasMube`.
+- **Reportar um problema na conversa:** o botão preto à esquerda da caixa de escrita abre uma folha com a descrição, os anexos e o impacto. Ao criar, a descrição (com os anexos) vai como mensagem da conversa e o ticket nasce dela — o selo, o estado e os avisos aparecem no chat. Só aparece a quem pode criar tickets na conversa.
+- **Ticket a partir de uma mensagem, num toque:** um ícone pequeno ao lado de cada balão (no computador ao passar o rato; no telemóvel sempre à vista) abre a escolha das mensagens com essa já marcada — como o «Criar ticket…» do menu.
+- No telemóvel, os balões de texto ficam um pouco mais estreitos, para as ações ao lado caberem no ecrã.
 
 ### Da 0.14.1 para a 0.15.0
 

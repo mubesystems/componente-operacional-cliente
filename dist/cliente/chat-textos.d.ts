@@ -33,6 +33,16 @@ export declare const TEXTOS: {
     readonly external: "Conversa com a Mube, empresa externa";
     readonly team_section: "Equipa da Mube";
     readonly ticket_create: "Criar ticket…";
+    /** v0.16.0: o botão preto à esquerda do compositor e o atalho ao lado do balão. */
+    readonly report_problem: "Reportar um problema";
+    readonly report_hint: "Fica nesta conversa: a descrição vai como mensagem e o ticket fica ligado a ela.";
+    readonly report_description: "O que aconteceu?";
+    readonly report_placeholder: "O que aconteceu? O que estava a fazer quando o problema apareceu?";
+    readonly report_files: "Anexos";
+    readonly report_add_files: "Juntar ficheiros (imagens, vídeo, PDF)";
+    readonly report_not_sent: "O problema não foi enviado. Tente de novo.";
+    readonly report_no_ticket: "A descrição ficou na conversa, mas o ticket não foi criado. Use o ícone de ticket ao lado da mensagem.";
+    readonly ticket_from_message: "Criar ticket com esta mensagem";
     readonly ticket_create_confirm: "Criar ticket";
     readonly ticket_creating: "A criar o ticket…";
     readonly ticket_impact: "Qual é o impacto?";
