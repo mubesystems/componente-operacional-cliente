@@ -411,6 +411,15 @@ export interface TicketDaConversaMube {
 }
 /** O impacto de um problema, ao criar o ticket. */
 export type ImpactoMube = "impede" | "contorno" | "incomoda" | "cosmetico";
+/**
+ * v0.16.0: uma pessoa mencionada (@) numa mensagem. `id`: o id do membro, na
+ * Mube; o id do seu software, numa pessoa do cliente.
+ */
+export interface MencaoMube {
+    tipo: "mube" | "cliente";
+    id: string;
+    nome: string;
+}
 export interface MensagemMube {
     id: string;
     conversa_id: string;
@@ -431,6 +440,8 @@ export interface MensagemMube {
         emoji: string;
         total: number;
     }[];
+    /** v0.16.0: quem foi mencionado. Sem o campo (plataforma anterior), ninguém. */
+    mencoes?: MencaoMube[];
     /** v0.9.0: o ticket criado a partir desta mensagem (ou a que foi acrescentada); null sem ticket. */
     ticket?: TicketDaMensagemMube | null;
     /**

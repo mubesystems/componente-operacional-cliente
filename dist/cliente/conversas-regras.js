@@ -317,3 +317,70 @@ export function iconeDoGrupo(c) {
         .toLowerCase();
     return ICONES_DOS_GRUPOS.find(([re]) => re.test(t))?.[1] ?? "Users";
 }
+const normal = (s) => s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+/**
+ * Quem se pode mencionar numa conversa: as pessoas do cliente e os membros da
+ * Mube dela, sem quem escreve (`eu`: o id do software, ou o membro da Mube
+ * quando a conta é dele). Sem repetidos.
+ */
+export function pessoasDaConversaParaMencionar(c, eu) {
+    if (!c)
+        return [];
+    const lista = [
+        ...c.participantes.map((p) => ({ tipo: "cliente", id: p.id, nome: p.nome, foto_url: p.foto_url })),
+        ...[...(c.membros_mube ?? []), ...(c.pessoa_mube ? [c.pessoa_mube] : [])].map((p) => ({ tipo: "mube", id: p.id, nome: p.nome, foto_url: p.foto_url })),
+    ];
+    const vistas = new Set();
+    return lista.filter((p) => {
+        const chave = `${p.tipo}:${p.id}`;
+        if (vistas.has(chave) || !p.nome)
+            return false;
+        vistas.add(chave);
+        return !(p.tipo === "cliente" ? p.id === eu.utilizadorId : p.id === eu.pessoaDaMube);
+    });
+}
+/**
+ * A menção a ser escrita: o `@` antes do cursor, no início ou depois de um
+ * espaço, e o que já se escreveu a seguir (até 40 caracteres, sem mudar de
+ * linha). Null quando não há nenhuma.
+ */
+export function mencaoEmCurso(texto, cursor) {
+    const antes = texto.slice(0, Math.max(0, cursor));
+    const i = antes.lastIndexOf("@");
+    if (i < 0 || (i > 0 && !/\s/.test(antes[i - 1])))
+        return null;
+    const termo = antes.slice(i + 1);
+    if (termo.length > 40 || /[\n@]/.test(termo) || /^\s/.test(termo))
+        return null;
+    return { inicio: i, termo };
+}
+/** As pessoas que casam com o que se escreveu depois do `@` (sem acentos): primeiro quem tem uma palavra a começar assim. */
+export function pessoasParaMencionar(pessoas, termo, limite = 6) {
+    const t = normal(termo.trim());
+    const primeiro = [];
+    const depois = [];
+    for (const p of pessoas) {
+        const n = normal(p.nome);
+        if (!t || n.startsWith(t) || n.split(/\s+/).some((w) => w.startsWith(t)))
+            primeiro.push(p);
+        else if (n.includes(t))
+            depois.push(p);
+    }
+    return [...primeiro, ...depois].slice(0, limite);
+}
+/** Troca o `@termo` em curso por `@Nome ` e diz onde fica o cursor. */
+export function inserirMencao(texto, inicio, cursor, nome) {
+    const resto = texto.slice(cursor).replace(/^\s/, "");
+    return { texto: `${texto.slice(0, inicio)}@${nome} ${resto}`, cursor: inicio + nome.length + 2 };
+}
+/** As menções escolhidas cujo `@Nome` ficou no texto (as apagadas não vão). Só `tipo` e `id`. */
+export function mencoesNoTexto(texto, escolhidas) {
+    const vistas = new Set();
+    return escolhidas
+        .filter((p) => texto.includes(`@${p.nome}`))
+        .filter((p) => !vistas.has(`${p.tipo}:${p.id}`) && Boolean(vistas.add(`${p.tipo}:${p.id}`)))
+        .map((p) => ({ tipo: p.tipo, id: p.id }));
+}

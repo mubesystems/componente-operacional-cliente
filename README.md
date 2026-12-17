@@ -147,6 +147,10 @@ ao suporte. Atenção: a cópia guarda também as individuais de outras pessoas
 cópia (precisa do webhook configurado), sem ir à Mube. Ver o §3.8 do
 [`GUIA.md`](GUIA.md).
 
+Desde a 0.18, o chat menciona com `@` (as pessoas do cliente e da Mube da
+conversa) e o servidor chama `aoMensagemNova` uma vez por mensagem nova, com
+quem avisar e quem foi mencionado, para o software criar os seus avisos.
+
 Desde a 0.9, quem tem a permissão do grupo (dada pela Mube, e passada de uns aos
 outros como num grupo do WhatsApp) cria um ticket a partir de uma mensagem, ou
 acrescenta-a a um; o estado do ticket chega na própria mensagem

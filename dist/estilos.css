@@ -234,6 +234,9 @@
 .mube\:bottom-\[calc\(env\(safe-area-inset-bottom\)\+24px\)\] {
   bottom: calc(env(safe-area-inset-bottom) + 24px);
 }
+.mube\:bottom-full {
+  bottom: 100%;
+}
 .mube\:left-0 {
   left: calc(var(--mube-spacing) * 0);
 }
@@ -2057,6 +2060,10 @@
 }
 .mube\:shadow-crisp-1 {
   --tw-shadow: var(--sombra-crisp-1);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.mube\:shadow-lg {
+  --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
 .mube\:shadow-soft-2 {

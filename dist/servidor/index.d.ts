@@ -20,14 +20,36 @@
  * um id vindo do navegador.
  */
 import type { Armazem } from "./armazem.js";
-import type { Estado, EstadoDaSugestao, PessoaDaEquipa, TicketNaCopia, Utilizador } from "../tipos.js";
+import type { ConversaMube, Estado, EstadoDaSugestao, MensagemMube, PessoaDaEquipa, TicketNaCopia, Utilizador } from "../tipos.js";
 export { armazemEmMemoria, armazemSupabase, type Armazem, type ArmazemDeConversas } from "./armazem.js";
-export type { ConversaMube, Estado, ImpactoMube, MembroDaMube, MensagemMube, PessoaDaEquipa, TicketDaMensagemMube, TicketNaCopia, Utilizador } from "../tipos.js";
+export type { ConversaMube, Estado, ImpactoMube, MembroDaMube, MencaoMube, MensagemMube, PessoaDaEquipa, TicketDaMensagemMube, TicketNaCopia, Utilizador } from "../tipos.js";
 /**
  * Uma mudança de estado de um ticket (o evento `estado` do webhook), para o
  * gancho `aoMudarTicket` (v0.7.0). `relatadoPor` vem do próprio
  * evento: valem mesmo quando a cópia não conseguiu ler o ticket.
  */
+/**
+ * v0.18.0: uma mensagem nova numa conversa com a Mube, para o software avisar
+ * as pessoas (`aoMensagemNova`). Os ids são os do software.
+ */
+export interface MensagemNovaMube {
+    conversa: ConversaMube;
+    mensagem: MensagemMube;
+    /** Quem deve ser avisado: os participantes sem quem escreveu, e as contas da Mube mencionadas. */
+    destinatarios: string[];
+    /** Destes, quem foi mencionado (o aviso deve dizê-lo). */
+    mencionados: string[];
+}
+/**
+ * v0.18.0: quem avisar de uma mensagem nova. Todas as pessoas do cliente da
+ * conversa, menos quem escreveu (como num grupo do WhatsApp). As contas da
+ * Mube no software (`contas`: conta → membro) só quando o membro é mencionado:
+ * o resto acompanham-no no Operacional. Ninguém é avisado de si próprio.
+ */
+export declare function avisoDaMensagem(conversa: Pick<ConversaMube, "participantes">, mensagem: Pick<MensagemMube, "autor" | "mencoes" | "apagada" | "sistema">, contas?: Map<string, string>): {
+    destinatarios: string[];
+    mencionados: string[];
+};
 export interface MudancaDeTicket {
     /** O ticket como ficou na cópia (sem os URLs assinados). */
     ticket: TicketNaCopia;
@@ -118,6 +140,14 @@ export interface ConfiguracaoMube {
      * fica no log e não falha o webhook; o evento não volta a ser tratado.
      */
     aoMudarSugestao?: (mudanca: MudancaDeSugestao) => void | Promise<void>;
+    /**
+     * v0.18.0: chamado uma vez por mensagem nova numa conversa (evento `mensagem`
+     * com `acao: "nova"`), depois de a cópia gravar, com quem avisar e quem foi
+     * mencionado (`avisoDaMensagem`). Para o software criar os seus avisos (o
+     * sininho, o push), como num chat de equipa. Um webhook repetido não volta a
+     * chamá-lo. Um erro fica no log e não falha o webhook; espera-se até 5 s.
+     */
+    aoMensagemNova?: (aviso: MensagemNovaMube) => void | Promise<void>;
     /**
      * v0.10.0: quantos dias de mensagens a cópia das conversas guarda
      * (`mube_conversa_mensagens`). As mais antigas apagam-se de hora a hora; a

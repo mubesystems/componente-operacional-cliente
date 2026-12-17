@@ -137,6 +137,10 @@ export declare function useMotor(base: string, { ativo, cadencia }?: {
         escrever: (conversaId: string, corpo: string, opcoes?: {
             respostaA?: string | null;
             ficheiros?: string[];
+            mencoes?: {
+                tipo: "mube" | "cliente";
+                id: string;
+            }[];
         }) => Promise<{
             mensagem: import(".").MensagemMube;
         }>;

@@ -116,6 +116,10 @@ export declare function criarApi(base: string): {
     escrever: (conversaId: string, corpo: string, opcoes?: {
         respostaA?: string | null;
         ficheiros?: string[];
+        mencoes?: {
+            tipo: "mube" | "cliente";
+            id: string;
+        }[];
     }) => Promise<{
         mensagem: MensagemMube;
     }>;

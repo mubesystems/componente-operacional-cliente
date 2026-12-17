@@ -4,4 +4,4 @@ export { recarregarConversasMube, useConversasMube, useMensagensMube, useNaoLido
 export { useEntregasMube, useReunioesMube } from "./projeto.js";
 export type { EntregaMube, EstadoDaEntregaMube, ReuniaoMube, TicketDaConversaMube } from "../tipos.js";
 export type { Estado, EstadoDaSugestao, Impacto, SugestaoDetalhe, SugestaoResumo, TicketDetalhe, TicketResumo, Notificacao } from "../tipos.js";
-export type { ConversaMube, GestaoDosGruposMube, ImpactoMube, MembroDaMube, MensagemMube, MensagemNaConversaMube, PessoaNaConversa, SugestaoDoTicketMube, TicketDaMensagemMube, TipoDeConversa } from "../tipos.js";
+export type { ConversaMube, GestaoDosGruposMube, ImpactoMube, MembroDaMube, MencaoMube, MensagemMube, MensagemNaConversaMube, PessoaNaConversa, SugestaoDoTicketMube, TicketDaMensagemMube, TipoDeConversa } from "../tipos.js";

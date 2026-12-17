@@ -1,6 +1,7 @@
 /** Os textos do ecrã das conversas (PT-PT; v0.14.0, vindos do ERP da Infinity). */
 export const TEXTOS = {
     placeholder: "Mensagem para a Mube…",
+    mention_list: "Mencionar alguém",
     edit_placeholder: "Edita a mensagem…",
     editing: "A editar mensagem",
     no_messages: "Ainda não há mensagens. Escreva à equipa da Mube.",

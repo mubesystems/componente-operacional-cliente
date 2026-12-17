@@ -49,7 +49,7 @@ A chave mostra-se **uma vez** ao ser criada. Guarda-a já nas variáveis do proj
 ### 3.1 O pacote
 
 ```bash
-pnpm add github:mubesystems/componente-operacional-cliente#v0.17.0
+pnpm add github:mubesystems/componente-operacional-cliente#v0.18.0
 ```
 
 Usa sempre a **última tag** do repositório ([lista de versões](https://github.com/mubesystems/componente-operacional-cliente/tags)). Não é preciso `.npmrc` nem token.
@@ -296,7 +296,25 @@ O sinal só diz "mudou": os hooks voltam a ler pela rota do servidor, que é que
 
 #### Tickets a partir das mensagens (desde a 0.9)
 
-Com as conversas ligadas, o pacote declara também `tickets_das_conversas` e a plataforma passa a dizer, em cada conversa, se quem pede pode criar tickets a partir das mensagens (`pode_criar_tickets`). Quem decide é a Mube: dá a permissão a pessoas do grupo (geral ou TaskForce) na central, e quem a tem pode dá-la aos outros, como um administrador de grupo do WhatsApp (nunca a tira a si próprio). Na individual só a Mube cria.
+Com as conversas ligadas, o pacote declara também `tickets_das_conversas` e a plataforma passa a dizer, em cada conversa, se quem pede pode criar tickets a partir das mensagens (`pode_criar_tickets`). Desde 17/12/2026 quem participa num grupo (geral ou TaskForce) cria tickets sem precisar de permissão, e a conta de um membro da Mube no software também. Na individual só a Mube cria.
+
+#### Menções e avisos (desde a 0.18)
+
+- **`@` no chat:** ao escrever `@` (no início ou depois de um espaço), abre-se a lista das pessoas da conversa — as do cliente e os membros da Mube. Setas e Enter (ou Tab) escolhem; Escape fecha. A mensagem leva `mencoes` e a menção aparece destacada (mais forte para quem foi mencionado). Um membro da Mube mencionado é avisado no Operacional.
+- **`aoMensagemNova` (avisos como num chat de equipa):** o servidor chama-o uma vez por mensagem nova, com `{ conversa, mensagem, destinatarios, mencionados }` (ids do software). `destinatarios`: as pessoas do cliente da conversa, menos quem escreveu, e as contas da Mube cujo membro foi mencionado. `mencionados`: destas, quem foi mencionado. Um webhook repetido não volta a chamá-lo; um erro vai para o `aoFalhar` e não falha o webhook (espera até 5 s).
+
+```ts
+aoMensagemNova: async ({ conversa, mensagem, destinatarios, mencionados }) => {
+  const onde = conversa.tipo === "taskforce" ? conversa.titulo : "Grupo geral"
+  for (const id of destinatarios) {
+    await notificar(id, {
+      titulo: mencionados.includes(id) ? `${mensagem.autor.nome} mencionou-o em ${onde}` : `${mensagem.autor.nome} · ${onde}`,
+      corpo: mensagem.corpo?.slice(0, 140) ?? "Enviou um ficheiro",
+      link: `/suporte?vista=conversas&conversa=${conversa.id}`,
+    })
+  }
+},
+```
 
 O que o software desenha (o pacote só dá os hooks):
 
@@ -559,12 +577,24 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.17.0 para a 0.18.0
+
+- **Sem SQL novo.** Pede o Operacional com a mesma versão (a mensagem aceita e devolve `mencoes`; a tabela `mensagem_mencoes_cliente`).
+- **Menções com `@` no chat:** automáticas no `ConversasMube`.
+- **Abrir uma conversa por fora:** `<ConversasMube conversaInicial={id} mensagemInicial={mensagemId} />` (ex.: o link de um aviso).
+- **`aoMensagemNova` (opcional):** para o software avisar as pessoas de cada mensagem nova (§3.8, «Menções e avisos»). Sem ele, nada muda.
+
+### Da 0.16.0 para a 0.17.0
+
+- **Sem SQL novo** nem mudanças no software: «Como funcionam os tickets» aparece por cima da pesquisa das conversas (§3.8).
+
 ### Da 0.15.0 para a 0.16.0
 
 - **Sem SQL novo** nem mudanças no software: tudo no `ConversasMube`.
 - **Reportar um problema na conversa:** o botão preto à esquerda da caixa de escrita abre uma folha com a descrição, os anexos e o impacto. Ao criar, a descrição (com os anexos) vai como mensagem da conversa e o ticket nasce dela — o selo, o estado e os avisos aparecem no chat. Só aparece a quem pode criar tickets na conversa.
 - **Ticket a partir de uma mensagem, num toque:** um ícone pequeno ao lado de cada balão (no computador ao passar o rato; no telemóvel sempre à vista) abre a escolha das mensagens com essa já marcada — como o «Criar ticket…» do menu.
 - No telemóvel, os balões de texto ficam um pouco mais estreitos, para as ações ao lado caberem no ecrã.
+- **Tickets:** quem participa num grupo cria tickets das mensagens sem permissão (a opção «Deixar criar tickets» do Operacional desaparece).
 
 ### Da 0.14.1 para a 0.15.0
 

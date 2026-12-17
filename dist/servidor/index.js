@@ -23,6 +23,25 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { VERSAO } from "../gerado/versao.js";
 import { textoDoMarkdown } from "../markdown.js";
 export { armazemEmMemoria, armazemSupabase } from "./armazem.js";
+/**
+ * v0.18.0: quem avisar de uma mensagem nova. Todas as pessoas do cliente da
+ * conversa, menos quem escreveu (como num grupo do WhatsApp). As contas da
+ * Mube no software (`contas`: conta → membro) só quando o membro é mencionado:
+ * o resto acompanham-no no Operacional. Ninguém é avisado de si próprio.
+ */
+export function avisoDaMensagem(conversa, mensagem, contas = new Map()) {
+    if (mensagem.apagada || mensagem.sistema)
+        return { destinatarios: [], mencionados: [] };
+    const doAutor = (conta) => mensagem.autor.tipo === "cliente" ? conta === mensagem.autor.id : contas.get(conta) === mensagem.autor.id;
+    const participantes = conversa.participantes.map((p) => p.id).filter((id) => !doAutor(id));
+    const mencoes = mensagem.mencoes ?? [];
+    const clientes = new Set(mencoes.filter((m) => m.tipo === "cliente").map((m) => m.id));
+    const membros = new Set(mencoes.filter((m) => m.tipo === "mube").map((m) => m.id));
+    const contasMencionadas = [...contas].filter(([conta, pessoa]) => membros.has(pessoa) && !doAutor(conta)).map(([conta]) => conta);
+    const destinatarios = [...new Set([...participantes, ...contasMencionadas])];
+    const mencionados = destinatarios.filter((id) => clientes.has(id) || contasMencionadas.includes(id));
+    return { destinatarios, mencionados };
+}
 const HORA_MS = 3_600_000;
 const MINUTO_MS = 60_000;
 /**
@@ -50,6 +69,16 @@ export function versaoAntes(a, b) {
 }
 /** Quanto o webhook espera pelo `aoMudarTicket` antes de responder (a plataforma dá 10 s). */
 const GANCHO_MS = 5_000;
+/** v0.18.0: as menções que o navegador mandou, só no formato certo (a plataforma confere quem). */
+function mencoesDoPedido(v) {
+    if (!Array.isArray(v))
+        return undefined;
+    const certas = v
+        .filter((x) => Boolean(x) && (x.tipo === "mube" || x.tipo === "cliente") && typeof x.id === "string" && x.id.length > 0 && x.id.length <= 200)
+        .slice(0, 40)
+        .map((x) => ({ tipo: x.tipo, id: x.id }));
+    return certas.length ? certas : undefined;
+}
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class Falha extends Error {
     estado;
@@ -585,10 +614,10 @@ export function criarRotasMube(config) {
             }
         }
         if (partes[2] === "mensagens" && partes.length === 3 && metodo === "POST") {
-            const { corpo, respostaA, ficheiros } = await doPedido();
+            const { corpo, respostaA, ficheiros, mencoes } = await doPedido();
             let r;
             try {
-                r = await plataforma("POST", `/conversas/${id}/mensagens`, { utilizador, corpo, respostaA: respostaA ?? undefined, ficheiros });
+                r = await plataforma("POST", `/conversas/${id}/mensagens`, { utilizador, corpo, respostaA: respostaA ?? undefined, ficheiros, mencoes: mencoesDoPedido(mencoes) });
             }
             catch (e) {
                 if (indisponivel(e))
@@ -698,6 +727,11 @@ export function criarRotasMube(config) {
         if (evento.tipo === "mensagem" || evento.tipo === "conversa") {
             if (config.conversas)
                 await guardarEventoDeConversa(evento.tipo, evento.dados);
+            // v0.18.0: os avisos de uma mensagem nova, uma vez por evento (a cópia já gravou).
+            if (config.conversas && config.aoMensagemNova && evento.tipo === "mensagem" && evento.dados.acao === "nova") {
+                if (await armazem.eventoNovo(evento.id))
+                    await chamarAoMensagemNova(evento.dados);
+            }
             return json({ ok: true });
         }
         // Requisito 9: o mesmo evento pode chegar mais de uma vez.
@@ -792,6 +826,31 @@ export function criarRotasMube(config) {
         }
         catch (e) {
             registar("aoMudarSugestao", e);
+        }
+    }
+    /** v0.18.0: como o `aoMudarTicket`: espera até 5 s e nunca falha o webhook. */
+    async function chamarAoMensagemNova(evento) {
+        if (!config.aoMensagemNova || !evento?.conversa || !evento.mensagem)
+            return;
+        try {
+            const contas = await lerPessoasDasContas().catch(() => new Map());
+            const { destinatarios, mencionados } = avisoDaMensagem(evento.conversa, evento.mensagem, contas);
+            if (!destinatarios.length)
+                return;
+            let parar = () => { };
+            const tempo = new Promise((resolver) => {
+                const id = setTimeout(() => resolver("tempo"), GANCHO_MS);
+                parar = () => clearTimeout(id);
+            });
+            const fim = await Promise.race([
+                Promise.resolve(config.aoMensagemNova({ conversa: evento.conversa, mensagem: evento.mensagem, destinatarios, mencionados })).then(() => "ok"),
+                tempo,
+            ]).finally(parar);
+            if (fim === "tempo")
+                registar("aoMensagemNova", new Error(`A mensagem ${evento.mensagem.id} demorou mais de ${GANCHO_MS / 1000} s; o webhook respondeu sem esperar.`), "aviso");
+        }
+        catch (e) {
+            registar("aoMensagemNova", e);
         }
     }
     async function tratar(request, contexto) {

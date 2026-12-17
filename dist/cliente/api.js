@@ -93,7 +93,13 @@ export function criarApi(base) {
         porLerConversas: () => pedir("GET", "conversas/por-ler"),
         equipaMube: () => pedir("GET", "equipa-mube"),
         mensagens: (conversaId, antes) => pedir("GET", `conversas/${conversaId}/mensagens${antes ? `?antes=${encodeURIComponent(antes)}` : ""}`),
-        escrever: (conversaId, corpo, opcoes = {}) => pedir("POST", `conversas/${conversaId}/mensagens`, { corpo, respostaA: opcoes.respostaA ?? undefined, ficheiros: opcoes.ficheiros ?? [] }),
+        escrever: (conversaId, corpo, opcoes = {}) => pedir("POST", `conversas/${conversaId}/mensagens`, {
+            corpo,
+            respostaA: opcoes.respostaA ?? undefined,
+            ficheiros: opcoes.ficheiros ?? [],
+            // v0.18.0: quem foi mencionado (só se houver).
+            ...(opcoes.mencoes?.length ? { mencoes: opcoes.mencoes } : {}),
+        }),
         editarMensagem: (conversaId, mensagemId, corpo) => pedir("PATCH", `conversas/${conversaId}/mensagens/${mensagemId}`, { corpo }),
         apagarMensagem: (conversaId, mensagemId) => pedir("DELETE", `conversas/${conversaId}/mensagens/${mensagemId}`, {}),
         marcarConversaLida: (conversaId, ate) => pedir("POST", `conversas/${conversaId}/lidas`, ate ? { ate } : {}),

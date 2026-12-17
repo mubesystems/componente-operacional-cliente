@@ -8,7 +8,7 @@ import { type Tema } from "./componente.js";
  *
  *   <ConversasMube className="h-full" aoAbrirTicket={(n) => router.push(`/suporte?ticket=${n}`)} />
  */
-export declare function ConversasMube({ base, tema, className, aoAbrirTicket, novoGrupoDaEquipa, aoAbrirConversa, }: {
+export declare function ConversasMube({ base, tema, className, aoAbrirTicket, novoGrupoDaEquipa, aoAbrirConversa, conversaInicial, mensagemInicial, }: {
     base?: string;
     tema?: Tema;
     /** Para dar a altura (por omissão, a do contentor). */
@@ -19,4 +19,8 @@ export declare function ConversasMube({ base, tema, className, aoAbrirTicket, no
     novoGrupoDaEquipa?: () => void;
     /** Uma conversa abriu (id) ou fechou (null): no telemóvel, o software pode esconder a sua navegação. */
     aoAbrirConversa?: (id: string | null) => void;
+    /** v0.18.0: abrir já esta conversa (ex.: a partir de um aviso). Muda o valor para abrir outra. */
+    conversaInicial?: string | null;
+    /** v0.18.0: com `conversaInicial`, levar a esta mensagem. */
+    mensagemInicial?: string | null;
 }): import("react/jsx-runtime").JSX.Element;

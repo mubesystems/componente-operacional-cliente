@@ -3,7 +3,7 @@
  * o que o chat mostra de cada conversa e mensagem. Puras, sem React, para se
  * testarem sem a rede.
  */
-import type { ConversaMube, ImpactoMube, MensagemMube, TicketDaConversaMube, TicketDaMensagemMube } from "../tipos.js";
+import type { ConversaMube, ImpactoMube, MencaoMube, MensagemMube, TicketDaConversaMube, TicketDaMensagemMube } from "../tipos.js";
 /** O nome da Mube, como aparece no chat (é o parceiro tecnológico, não a marca do ERP). */
 export declare const NOME_DA_MUBE = "Mube";
 /**
@@ -169,4 +169,40 @@ export declare function imagensDoColar(dados: Pick<DataTransfer, "types" | "file
  */
 declare const ICONES_DOS_GRUPOS: [RegExp, "Megafone" | "User check" | "Juridico" | "Financeiro" | "Objetivo" | "Robo" | "Home" | "Suporte" | "Globo"][];
 export declare function iconeDoGrupo(c: Pick<ConversaMube, "tipo" | "titulo">): (typeof ICONES_DOS_GRUPOS)[number][1] | "Users" | null;
+/** Uma pessoa que se pode mencionar no compositor. */
+export interface PessoaMencionavelMube extends MencaoMube {
+    foto_url: string | null;
+}
+/**
+ * Quem se pode mencionar numa conversa: as pessoas do cliente e os membros da
+ * Mube dela, sem quem escreve (`eu`: o id do software, ou o membro da Mube
+ * quando a conta é dele). Sem repetidos.
+ */
+export declare function pessoasDaConversaParaMencionar(c: Pick<ConversaMube, "participantes" | "membros_mube" | "pessoa_mube"> | null | undefined, eu: {
+    utilizadorId: string;
+    pessoaDaMube?: string | null;
+}): PessoaMencionavelMube[];
+/**
+ * A menção a ser escrita: o `@` antes do cursor, no início ou depois de um
+ * espaço, e o que já se escreveu a seguir (até 40 caracteres, sem mudar de
+ * linha). Null quando não há nenhuma.
+ */
+export declare function mencaoEmCurso(texto: string, cursor: number): {
+    inicio: number;
+    termo: string;
+} | null;
+/** As pessoas que casam com o que se escreveu depois do `@` (sem acentos): primeiro quem tem uma palavra a começar assim. */
+export declare function pessoasParaMencionar<T extends {
+    nome: string;
+}>(pessoas: T[], termo: string, limite?: number): T[];
+/** Troca o `@termo` em curso por `@Nome ` e diz onde fica o cursor. */
+export declare function inserirMencao(texto: string, inicio: number, cursor: number, nome: string): {
+    texto: string;
+    cursor: number;
+};
+/** As menções escolhidas cujo `@Nome` ficou no texto (as apagadas não vão). Só `tipo` e `id`. */
+export declare function mencoesNoTexto(texto: string, escolhidas: MencaoMube[]): {
+    tipo: MencaoMube["tipo"];
+    id: string;
+}[];
 export {};

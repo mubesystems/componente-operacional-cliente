@@ -81,6 +81,10 @@ export declare function useMensagensMube(conversaId: string | null, { base }?: {
     enviar: (corpo: string, opcoes?: {
         respostaA?: string | null;
         ficheiros?: string[];
+        mencoes?: {
+            tipo: "mube" | "cliente";
+            id: string;
+        }[];
     }) => Promise<MensagemMube>;
     enviarFicheiro: (ficheiro: Blob, nome: string, aoProgresso?: (fracao: number) => void, sinal?: AbortSignal) => Promise<Ficheiro>;
     editar: (mensagemId: string, corpo: string) => Promise<void>;
