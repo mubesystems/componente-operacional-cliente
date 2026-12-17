@@ -8,13 +8,14 @@ import { ReportarNaConversa } from "./chat-reportar.js";
 import { mensagemDoErro, Recados, useRecado } from "./chat-recados.js";
 import { TEXTOS as L } from "./chat-textos.js";
 import { BotaoComoFunciona } from "./chat-tutorial.js";
-import { useEscuro, useMotor, useNoNavegador } from "./componente.js";
+import { ProvedorDoSuporte, useEscuro, useMotor, useNoNavegador } from "./componente.js";
 import { aceitaMensagens, agruparFio, eDecisao, eMinha, estaFixada, fixadasPorOrdem, horaDe, horaNaLista, iconeDoGrupo, imagensDoColar, IMPACTOS_DO_TICKET, inserirMencao, mencaoEmCurso, mencoesNoTexto, mensagensDaSelecao, pessoasDaConversaParaMencionar, pessoasDaPermissao, pessoasParaMencionar, podeCriarTicketsNaConversa, podeDesligarDoTicket, podeDestacar, podeEntrarNoTicket, podeGerirOGrupo, podeGerirPermissoes, podeResponderAoAviso, porLerDaConversaMube, previaDaConversaMube, rotuloDoDia, subtituloDaConversaMube, tituloDaConversaMube, tomDoTicket, } from "./conversas-regras.js";
 import { recarregarConversasMube, useConversasMube, useMensagensMube } from "./conversas.js";
 import { Ficheiro } from "./ficheiros.js";
 import { Markdown } from "./markdown.js";
 import { Anexos } from "./multimedia.js";
 import { GravadorDeAudio } from "./relato.js";
+import { DetalheDoTicket } from "./tickets.js";
 import { Avatar, Botao, Caixa, Esqueleto, Flutuante, Icone, Janela, Menu, Rodinha, Vazio } from "./ui.js";
 /**
  * O ecrã das conversas com a Mube (v0.14.0; antes era desenhado por cada
@@ -23,16 +24,43 @@ import { Avatar, Botao, Caixa, Esqueleto, Flutuante, Icone, Janela, Menu, Rodinh
  * hooks do pacote → a parte servidor → a plataforma, que volta a conferir cada
  * permissão. O tempo real fica com o software (`recarregarConversasMube`).
  *
- *   <ConversasMube className="h-full" aoAbrirTicket={(n) => router.push(`/suporte?ticket=${n}`)} />
+ *   <ConversasMube className="h-full" />
+ *
+ * v0.19.0: um ticket (o selo, o menu da mensagem, o aviso, o quadro) abre numa
+ * folha por cima das conversas, sem sair delas. Com `ticketNaFolha={false}`,
+ * volta a ser o software a abri-lo, pelo `aoAbrirTicket`.
  */
-export function ConversasMube({ base = "/api/mube", tema = "auto", className = "", aoAbrirTicket, novoGrupoDaEquipa, aoAbrirConversa, conversaInicial, mensagemInicial, }) {
+export function ConversasMube({ base = "/api/mube", tema = "auto", className = "", aoAbrirTicket, novoGrupoDaEquipa, aoAbrirConversa, conversaInicial, mensagemInicial, ticketNaFolha = true, }) {
     const motor = useMotor(base);
     const escuro = useEscuro(tema);
     const noNavegador = useNoNavegador();
     const sessao = motor.sessao;
-    return (_jsx("div", { className: `mube-c ${escuro ? "mube-escuro" : ""} ${className}`, style: { colorScheme: escuro ? "dark" : "light", height: className ? undefined : "100%" }, children: _jsx(Recados, { children: !noNavegador || !sessao ? (_jsx("div", { "aria-busy": "true", className: "mube:flex mube:h-full mube:items-center mube:justify-center mube:bg-card", children: _jsx(Rodinha, {}) })) : !sessao.utilizador ? (_jsx("div", { className: "mube:flex mube:h-full mube:bg-card", children: _jsx(Vazio, { icone: "Comment", titulo: "Entre no software para falar com a Mube" }) })) : (_jsx(Lista, { base: base, utilizadorId: sessao.utilizador.id, pessoaDaMube: sessao.pessoaDaMube ?? null, 
-                // Os tickets dos outros só os vê quem vê os da equipa toda.
-                aoAbrirTicket: aoAbrirTicket && (sessao.gestor || sessao.todos) ? aoAbrirTicket : undefined, novoGrupoDaEquipa: novoGrupoDaEquipa, aoAbrirConversa: aoAbrirConversa, conversaInicial: conversaInicial ?? null, mensagemInicial: mensagemInicial ?? null })) }) }));
+    const [ticketAberto, setTicketAberto] = useState(null);
+    const { api, avisos, versao, recarregarAvisos, recarregarSessao } = motor;
+    // v0.19.0: o contexto do suporte, só para o detalhe do ticket (como o do RelatarMube).
+    const contexto = useMemo(() => {
+        if (!sessao)
+            return null;
+        return {
+            api,
+            sessao,
+            avisos,
+            recarregarAvisos,
+            recarregarSessao,
+            versao,
+            ticketAberto,
+            abrirTicket: setTicketAberto,
+            fecharTicket: () => setTicketAberto(null),
+            abrirSugestao: () => { },
+            sugestaoAberta: null,
+            fecharSugestao: () => { },
+            abrirSeparador: () => { },
+        };
+    }, [api, sessao, avisos, versao, recarregarAvisos, recarregarSessao, ticketAberto]);
+    // Os tickets dos outros só os vê quem vê os da equipa toda.
+    const veOsDaEquipa = Boolean(sessao && (sessao.gestor || sessao.todos));
+    const abrirTicket = !veOsDaEquipa ? undefined : ticketNaFolha ? setTicketAberto : aoAbrirTicket;
+    return (_jsx("div", { className: `mube-c ${escuro ? "mube-escuro" : ""} ${className}`, style: { colorScheme: escuro ? "dark" : "light", height: className ? undefined : "100%" }, children: _jsxs(Recados, { children: [!noNavegador || !sessao ? (_jsx("div", { "aria-busy": "true", className: "mube:flex mube:h-full mube:items-center mube:justify-center mube:bg-card", children: _jsx(Rodinha, {}) })) : !sessao.utilizador ? (_jsx("div", { className: "mube:flex mube:h-full mube:bg-card", children: _jsx(Vazio, { icone: "Comment", titulo: "Entre no software para falar com a Mube" }) })) : (_jsx(Lista, { base: base, utilizadorId: sessao.utilizador.id, pessoaDaMube: sessao.pessoaDaMube ?? null, aoAbrirTicket: abrirTicket, novoGrupoDaEquipa: novoGrupoDaEquipa, aoAbrirConversa: aoAbrirConversa, conversaInicial: conversaInicial ?? null, mensagemInicial: mensagemInicial ?? null })), contexto && ticketAberto !== null && (_jsx(ProvedorDoSuporte, { value: contexto, children: _jsx(DetalheDoTicket, { numero: ticketAberto, aoMudar: () => { }, porCima: true }) }))] }) }));
 }
 const sem = (t) => t
     .normalize("NFD")

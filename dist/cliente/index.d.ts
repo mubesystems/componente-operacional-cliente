@@ -11,6 +11,7 @@ export declare const ConversasMube: import("react").ComponentType<{
     tema?: import("./componente.js").Tema;
     className?: string;
     aoAbrirTicket?: (numero: number) => void;
+    ticketNaFolha?: boolean;
     novoGrupoDaEquipa?: () => void;
     aoAbrirConversa?: (id: string | null) => void;
     conversaInicial?: string | null;

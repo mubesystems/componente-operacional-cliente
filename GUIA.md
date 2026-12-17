@@ -357,7 +357,8 @@ export default function Conversas() {
     <ConversasMube
       className="h-full"            // o ecrã ocupa a altura do pai
       tema="auto"                    // segue a classe `dark` do <html>
-      aoAbrirTicket={(n) => router.push(`/suporte?ticket=${n}`)}   // opcional; só aparece a quem vê os tickets de todos
+      // Desde a 0.19, um ticket abre numa folha por cima das conversas (só a quem vê os tickets de todos).
+      // Para abrir na página do suporte: ticketNaFolha={false} aoAbrirTicket={(n) => router.push(`/suporte?ticket=${n}`)}
       aoAbrirConversa={(id) => {}}   // opcional: id ao abrir, null ao voltar (ex.: esconder o menu do software no telemóvel)
       novoGrupoDaEquipa={() => {}}   // opcional: «Novo grupo» › «Só da equipa», para o chat do próprio software
     />

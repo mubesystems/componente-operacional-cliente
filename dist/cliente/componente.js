@@ -18,6 +18,8 @@ export const podeRelatar = (s) => Boolean(s?.utilizador && (s.relatar ?? s.liber
 /** v0.12.0: vê os tickets (com `proprios` no servidor, toda a gente vê os seus). Sem o campo, vale `liberado`. */
 export const veTickets = (s) => Boolean(s?.utilizador && (s.tickets ?? s.liberado));
 const Ctx = createContext(null);
+/** v0.19.0: para uma peça fora da página (as conversas) dar o contexto ao detalhe do ticket. */
+export const ProvedorDoSuporte = Ctx.Provider;
 export const useSuporte = () => {
     const c = useContext(Ctx);
     if (!c)

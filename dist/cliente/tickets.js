@@ -73,7 +73,11 @@ const IMPACTO = {
     incomoda: ["Incomoda", "não atrapalha o trabalho"],
     cosmetico: ["Cosmético", "só aparência"],
 };
-function Detalhe({ numero, aoMudar }) {
+/** O detalhe do ticket, numa folha à direita (no telemóvel, o ecrã todo). `porCima`: acima das janelas (v0.19.0, as conversas). */
+export function DetalheDoTicket(props) {
+    return _jsx(Detalhe, { ...props });
+}
+function Detalhe({ numero, aoMudar, porCima = false }) {
     const { api, fecharTicket, avisos, recarregarAvisos, versao } = useSuporte();
     const [ticket, setTicket] = useState(null);
     const [defasado, setDefasado] = useState(false);
@@ -126,7 +130,7 @@ function Detalhe({ numero, aoMudar }) {
         aoMudar();
     };
     // Por portal no fim da página: nenhum header ou contexto de empilhamento do software o tapa.
-    return (_jsx(Camada, { children: _jsxs("div", { className: "mube:fixed mube:inset-0 mube:z-[2147483001] mube:flex mube:justify-end mube:bg-black/30 mube:md:p-2", onMouseDown: (e) => e.target === e.currentTarget && fecharTicket(), children: [_jsxs("aside", { "aria-label": ticket?.codigo ?? "Ticket", className: "mube:flex mube:h-full mube:w-full mube:overflow-hidden mube:bg-card mube:shadow-soft-6 mube:animar-de-lado mube:md:w-[480px] mube:md:rounded-[20px]", children: [_jsx("nav", { "aria-label": "Sec\u00E7\u00F5es do ticket", className: "mube:flex mube:w-16 mube:shrink-0 mube:flex-col mube:items-center mube:gap-2 mube:border-r mube:border-border mube:bg-background mube:px-3 mube:pt-3 mube:pb-2", children: [
+    return (_jsx(Camada, { children: _jsxs("div", { className: `mube:fixed mube:inset-0 mube:flex mube:justify-end mube:bg-black/30 mube:md:p-2 ${porCima ? "mube:z-[2147483004]" : "mube:z-[2147483001]"}`, onMouseDown: (e) => e.target === e.currentTarget && fecharTicket(), children: [_jsxs("aside", { "aria-label": ticket?.codigo ?? "Ticket", className: "mube:flex mube:h-full mube:w-full mube:overflow-hidden mube:bg-card mube:shadow-soft-6 mube:animar-de-lado mube:md:w-[480px] mube:md:rounded-[20px]", children: [_jsx("nav", { "aria-label": "Sec\u00E7\u00F5es do ticket", className: "mube:flex mube:w-16 mube:shrink-0 mube:flex-col mube:items-center mube:gap-2 mube:border-r mube:border-border mube:bg-background mube:px-3 mube:pt-3 mube:pb-2", children: [
                                 { valor: "ticket", rotulo: "Ticket", icone: "File text" },
                                 { valor: "conversa", rotulo: "Conversa com a equipa", icone: "Comment" },
                             ].map((r) => {

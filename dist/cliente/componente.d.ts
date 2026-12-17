@@ -1,7 +1,7 @@
 import { type Api } from "./api.js";
 import type { NotificacaoLida, Sessao } from "../tipos.js";
 export type Separador = "tickets" | "sugestoes" | "drive" | "credenciais" | "notificacoes" | "acessos";
-interface Contexto {
+export interface Contexto {
     api: Api;
     sessao: Sessao;
     avisos: NotificacaoLida[];
@@ -26,6 +26,8 @@ interface Contexto {
 export declare const podeRelatar: (s: Sessao | null | undefined) => boolean;
 /** v0.12.0: vê os tickets (com `proprios` no servidor, toda a gente vê os seus). Sem o campo, vale `liberado`. */
 export declare const veTickets: (s: Sessao | null | undefined) => boolean;
+/** v0.19.0: para uma peça fora da página (as conversas) dar o contexto ao detalhe do ticket. */
+export declare const ProvedorDoSuporte: import("react").Provider<Contexto | null>;
 export declare const useSuporte: () => Contexto;
 export type Tema = "claro" | "escuro" | "auto";
 export declare function useMotor(base: string, { ativo, cadencia }?: {
@@ -344,4 +346,3 @@ export declare function ComponenteMube({ base, rotulo, tema, posicao, sugestoes,
  * escuro numa página clara destoa.
  */
 export declare function useEscuro(tema: Tema): boolean;
-export {};
