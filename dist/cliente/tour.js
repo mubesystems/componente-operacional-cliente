@@ -11,6 +11,8 @@ import { Botao, BotaoIcone, Icone, SeloDeEstado } from "./ui.js";
  * o banner não voltar a aparecer.
  */
 const PalcoDoTour = lazy(() => import("./animacao-do-tour.js"));
+/** As secções com cena animada; as outras mostram o exemplo parado (DEMOS). */
+const SECOES_ANIMADAS = new Set(["tickets", "drive", "credenciais", "notificacoes", "acessos"]);
 function semMovimento() {
     return typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -38,6 +40,10 @@ function Interruptor({ ligado }) {
 }
 const DEMOS = {
     tickets: (_jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1.5", children: [_jsxs(Linha, { children: [_jsx("span", { className: "mube:min-w-0 mube:flex-1 mube:truncate mube:text-label-sm mube:text-foreground", children: "LOJA-12 \u00B7 O bot\u00E3o de guardar n\u00E3o responde" }), _jsx(SeloDeEstado, { estado: "correcao" })] }), _jsxs(Linha, { children: [_jsx("span", { className: "mube:min-w-0 mube:flex-1 mube:truncate mube:text-label-sm mube:text-foreground", children: "LOJA-11 \u00B7 A fatura sai em branco" }), _jsx(SeloDeEstado, { estado: "aguardando_aceite" })] }), _jsxs("span", { className: "mube:inline-flex mube:h-7 mube:items-center mube:gap-1.5 mube:self-start mube:rounded-full mube:bg-primary mube:px-3 mube:text-label-sm mube:text-primary-foreground", children: [_jsx(Icone, { nome: "Plus", tamanho: 12 }), "Reportar um problema"] })] })),
+    sugestoes: (_jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1.5", children: [[
+                { titulo: "Exportar as vendas para Excel", rotulo: "Vamos fazer", classe: "mube:bg-state-correcao-bg mube:text-state-correcao-fg" },
+                { titulo: "Avisar o cliente quando a encomenda sai", rotulo: "Recebida", classe: "mube:bg-state-triagem-bg mube:text-state-triagem-fg" },
+            ].map((x) => (_jsxs(Linha, { children: [_jsx(Icone, { nome: "Ideia", className: "mube:text-muted-foreground" }), _jsx("span", { className: "mube:min-w-0 mube:flex-1 mube:truncate mube:text-label-sm mube:text-foreground", children: x.titulo }), _jsx("span", { className: `mube:inline-flex mube:h-5 mube:shrink-0 mube:items-center mube:rounded-full mube:px-2 mube:text-label-sm mube:whitespace-nowrap ${x.classe}`, children: x.rotulo })] }, x.titulo))), _jsxs("span", { className: "mube:inline-flex mube:h-7 mube:items-center mube:gap-1.5 mube:self-start mube:rounded-full mube:bg-primary mube:px-3 mube:text-label-sm mube:text-primary-foreground", children: [_jsx(Icone, { nome: "Plus", tamanho: 12 }), "Nova sugest\u00E3o"] })] })),
     drive: (_jsx("div", { className: "mube:flex mube:flex-col mube:gap-1.5", children: [
             { nome: "Contratos", icone: "Folder" },
             { nome: "Logótipos e imagens", icone: "Folder" },
@@ -68,6 +74,10 @@ const PASSOS = {
         titulo: "Tickets",
         texto: "Reporte um problema com texto, áudio gravado e ficheiros, e diga o impacto. Acompanhe cada pedido em quadro ou lista, converse com a equipa e, no fim, aceite ou recuse a correção.",
     },
+    sugestoes: {
+        titulo: "Sugestões",
+        texto: "Tem uma ideia para melhorar o software? Envie-a aqui. A equipa analisa cada sugestão e vai vendo o estado: recebida, vamos fazer, feita ou não avançou.",
+    },
     drive: {
         titulo: "Drive",
         texto: "Os ficheiros do projeto num só sítio: o que a Mube partilha consigo e o que envia para a equipa. Crie pastas, arraste ficheiros e mova vários de uma vez.",
@@ -82,7 +92,7 @@ const PASSOS = {
     },
     acessos: {
         titulo: "Acessos",
-        texto: "Escolha quem da sua equipa usa o suporte e, dessas pessoas, quem vê a Drive e quem envia as credenciais.",
+        texto: "Escolha quem da sua equipa usa o suporte e, dessas pessoas, quem vê as sugestões e a Drive e quem envia as credenciais.",
     },
 };
 /** O elemento da secção que está à vista (o da barra lateral no computador, o de baixo no telemóvel). */
@@ -95,7 +105,8 @@ function alvoVisivel(secao) {
     return null;
 }
 export function Tour({ secoes, aoSair, aoConcluir }) {
-    const passos = [...secoes, "fim"];
+    // Uma secção nova sem passo escrito salta-se, em vez de partir o tour a meio.
+    const passos = [...secoes.filter((s) => s in PASSOS), "fim"];
     const [i, setI] = useState(0);
     const passo = passos[i];
     const [alvo, setAlvo] = useState(null);
@@ -143,7 +154,7 @@ export function Tour({ secoes, aoSair, aoConcluir }) {
     else
         posicao = { left: 12, bottom: janela.altura - alvo.top + folga + 8, width: janela.largura - 24 };
     const dados = passo === "fim" ? null : PASSOS[passo];
-    return (_jsxs("div", { role: "dialog", "aria-modal": "true", "aria-label": "Tour do suporte", className: "mube:fixed mube:inset-0 mube:z-[2147483003]", children: [alvo ? (_jsx("div", { "aria-hidden": true, className: "mube:pointer-events-none mube:absolute mube:rounded-[12px] mube:ring-2 mube:ring-white/80 mube:transition-all mube:duration-300 mube:ease-out", style: { top: alvo.top - 4, left: alvo.left - 4, width: alvo.width + 8, height: alvo.height + 8, boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)" } })) : (_jsx("div", { "aria-hidden": true, className: "mube:absolute mube:inset-0 mube:bg-black/55 mube:animar-entrar" })), _jsxs("section", { "aria-live": "polite", className: "mube:absolute mube:flex mube:flex-col mube:overflow-hidden mube:rounded-[18px] mube:bg-card mube:p-2 mube:shadow-soft-6 mube:animar-entrar", style: { width: largura, ...posicao }, children: [passo === "suporte" || passo === "fim" ? (_jsx(Palco, {})) : !semMovimento() ? (
+    return (_jsxs("div", { role: "dialog", "aria-modal": "true", "aria-label": "Tour do suporte", className: "mube:fixed mube:inset-0 mube:z-[2147483003]", children: [alvo ? (_jsx("div", { "aria-hidden": true, className: "mube:pointer-events-none mube:absolute mube:rounded-[12px] mube:ring-2 mube:ring-white/80 mube:transition-all mube:duration-300 mube:ease-out", style: { top: alvo.top - 4, left: alvo.left - 4, width: alvo.width + 8, height: alvo.height + 8, boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)" } })) : (_jsx("div", { "aria-hidden": true, className: "mube:absolute mube:inset-0 mube:bg-black/55 mube:animar-entrar" })), _jsxs("section", { "aria-live": "polite", className: "mube:absolute mube:flex mube:flex-col mube:overflow-hidden mube:rounded-[18px] mube:bg-card mube:p-2 mube:shadow-soft-6 mube:animar-entrar", style: { width: largura, ...posicao }, children: [passo === "suporte" || passo === "fim" ? (_jsx(Palco, {})) : !semMovimento() && SECOES_ANIMADAS.has(passo) ? (
                     // Cada secção tem a sua cena animada, com dados de exemplo.
                     _jsxs("div", { className: "mube:relative", children: [_jsx(Palco, { cena: passo }), _jsx("span", { className: "mube:absolute mube:top-2 mube:right-2 mube:z-10 mube:rounded-full mube:bg-card/90 mube:px-2 mube:py-0.5 mube:text-[10px] mube:tracking-wide mube:text-muted-foreground mube:uppercase", children: "Exemplo" })] })) : (_jsxs("div", { className: "mube:relative mube:overflow-hidden mube:rounded-[10px] mube:bg-background mube:p-3", children: [_jsx("div", { "aria-hidden": true, className: "mube:absolute mube:inset-0 mube:bg-wash-navy" }), _jsx("span", { className: "mube:absolute mube:top-2 mube:right-2 mube:z-10 mube:rounded-full mube:bg-card/90 mube:px-2 mube:py-0.5 mube:text-[10px] mube:tracking-wide mube:text-muted-foreground mube:uppercase", children: "Exemplo" }), _jsx("div", { className: "mube:relative mube:pt-4", children: DEMOS[passo] })] })), _jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1.5 mube:px-3 mube:pt-3 mube:pb-3", children: [_jsxs("div", { className: "mube:flex mube:items-center mube:gap-2", children: [_jsxs("span", { className: "mube:text-label-sm mube:text-muted-foreground", children: [i + 1, " de ", passos.length] }), _jsx("span", { className: "mube:flex mube:flex-1 mube:gap-1", children: passos.map((_, n) => (_jsx("span", { "aria-hidden": true, className: `mube:h-1 mube:flex-1 mube:rounded-full mube:transition-colors mube:duration-300 ${n <= i ? "mube:bg-primary" : "mube:bg-muted"}` }, n))) }), _jsx(BotaoIcone, { icone: "X", rotulo: "Sair do tour", onClick: aoSair })] }), _jsx("h2", { className: "mube:text-h4 mube:text-card-foreground", children: dados ? dados.titulo : "Pronto!" }), _jsx("p", { className: "mube:text-body-sm mube:text-muted-foreground", children: dados
                                     ? dados.texto

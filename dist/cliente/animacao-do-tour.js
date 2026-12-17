@@ -84,6 +84,6 @@ const CENAS = {
 };
 /** O `<Player>` em loop, com a cena pedida (o convite ou a de uma secção). Carrega-se só quando aparece (React.lazy). */
 export default function PalcoDoTour({ cena = "convite" }) {
-    const c = CENAS[cena];
+    const c = CENAS[cena] ?? CENAS.convite;
     return (_jsx(Player, { component: c.componente, durationInFrames: c.duracao, compositionWidth: ANIMACAO_DO_TOUR.largura, compositionHeight: ANIMACAO_DO_TOUR.altura, fps: ANIMACAO_DO_TOUR.fps, autoPlay: true, loop: true, controls: false, clickToPlay: false, doubleClickToFullscreen: false, spaceKeyToPlayOrPause: false, initiallyMuted: true, acknowledgeRemotionLicense: true, style: { width: "100%", height: "100%" } }, cena));
 }

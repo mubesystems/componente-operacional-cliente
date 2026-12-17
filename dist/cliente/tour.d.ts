@@ -1,4 +1,4 @@
-export type SecaoDoTour = "suporte" | "tickets" | "drive" | "credenciais" | "notificacoes" | "acessos";
+export type SecaoDoTour = "suporte" | "tickets" | "sugestoes" | "drive" | "credenciais" | "notificacoes" | "acessos";
 /**
  * O convite ao tour, a flutuar no canto inferior direito, como o convite às
  * push do Operacional (362 px). No telemóvel, por cima da barra das secções.
