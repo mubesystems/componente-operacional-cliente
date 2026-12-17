@@ -185,4 +185,17 @@ export const TEXTOS = {
     board_title: "Tickets",
     board_empty: "Nada aqui",
     board_due: "Prazo",
+    // «Como funciona» (componente v0.17.0).
+    how_button: "Como funcionam os tickets",
+    how_title: "Como funcionam os tickets",
+    how_new: "Novo",
+    how_close: "Fechar",
+    how_back: "Voltar",
+    how_start: "Começar",
+    how_next: "Seguinte",
+    how_done: "Já percebi",
+    how_intro_title: "Do problema à solução, na conversa.",
+    how_intro_text: "Um ticket é um pedido que a Mube trata e que pode acompanhar até ao fim.",
+    how_example: "O botão de guardar não responde.",
+    how_impact: "Impede",
 };

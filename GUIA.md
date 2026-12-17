@@ -49,7 +49,7 @@ A chave mostra-se **uma vez** ao ser criada. Guarda-a já nas variáveis do proj
 ### 3.1 O pacote
 
 ```bash
-pnpm add github:mubesystems/componente-operacional-cliente#v0.16.0
+pnpm add github:mubesystems/componente-operacional-cliente#v0.17.0
 ```
 
 Usa sempre a **última tag** do repositório ([lista de versões](https://github.com/mubesystems/componente-operacional-cliente/tags)). Não é preciso `.npmrc` nem token.
@@ -325,6 +325,8 @@ Sem SQL novo. `pode_gerir` é de quem pede e não vai para a cópia.
 #### O ecrã pronto: `ConversasMube` (desde a 0.14)
 
 Até à 0.13 o pacote dava só os hooks e cada software desenhava o seu chat. Desde a 0.14 há o ecrã inteiro, igual em todos os softwares: a lista (grupos e membros da Mube, com pesquisa), a conversa (respostas, anexos, colar imagens, notas de voz, emojis, editar e apagar), os tickets a partir das mensagens, os avisos com «Está resolvido» / «Ainda não está», as fixadas e decisões, a pesquisa nas conversas, a informação do grupo (pessoas e quadro dos tickets) e os grupos da gestão. No telemóvel, a lista e a conversa alternam.
+
+Desde a 0.17, por cima da pesquisa há «Como funcionam os tickets»: cinco ecrãs curtos que ensinam a reportar um problema, a fazer de uma mensagem um ticket, a acompanhar e a fechar. Não é preciso ligar nada; o «Novo» ao lado sai depois de a pessoa o abrir (fica guardado no navegador dela).
 
 ```tsx
 "use client"

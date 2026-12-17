@@ -181,4 +181,16 @@ export declare const TEXTOS: {
     readonly board_title: "Tickets";
     readonly board_empty: "Nada aqui";
     readonly board_due: "Prazo";
+    readonly how_button: "Como funcionam os tickets";
+    readonly how_title: "Como funcionam os tickets";
+    readonly how_new: "Novo";
+    readonly how_close: "Fechar";
+    readonly how_back: "Voltar";
+    readonly how_start: "Começar";
+    readonly how_next: "Seguinte";
+    readonly how_done: "Já percebi";
+    readonly how_intro_title: "Do problema à solução, na conversa.";
+    readonly how_intro_text: "Um ticket é um pedido que a Mube trata e que pode acompanhar até ao fim.";
+    readonly how_example: "O botão de guardar não responde.";
+    readonly how_impact: "Impede";
 };
