@@ -330,7 +330,7 @@ export function pessoasDaConversaParaMencionar(c, eu) {
     if (!c)
         return [];
     const lista = [
-        ...c.participantes.map((p) => ({ tipo: "cliente", id: p.id, nome: p.nome, foto_url: p.foto_url })),
+        ...(c.participantes ?? []).map((p) => ({ tipo: "cliente", id: p.id, nome: p.nome, foto_url: p.foto_url })),
         ...[...(c.membros_mube ?? []), ...(c.pessoa_mube ? [c.pessoa_mube] : [])].map((p) => ({ tipo: "mube", id: p.id, nome: p.nome, foto_url: p.foto_url })),
     ];
     const vistas = new Set();

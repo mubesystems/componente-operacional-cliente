@@ -32,8 +32,8 @@ export { armazemEmMemoria, armazemSupabase } from "./armazem.js";
 export function avisoDaMensagem(conversa, mensagem, contas = new Map()) {
     if (mensagem.apagada || mensagem.sistema)
         return { destinatarios: [], mencionados: [] };
-    const doAutor = (conta) => mensagem.autor.tipo === "cliente" ? conta === mensagem.autor.id : contas.get(conta) === mensagem.autor.id;
-    const participantes = conversa.participantes.map((p) => p.id).filter((id) => !doAutor(id));
+    const doAutor = (conta) => mensagem.autor?.tipo === "cliente" ? conta === mensagem.autor.id : contas.get(conta) === mensagem.autor?.id;
+    const participantes = (conversa.participantes ?? []).map((p) => p.id).filter((id) => !doAutor(id));
     const mencoes = mensagem.mencoes ?? [];
     const clientes = new Set(mencoes.filter((m) => m.tipo === "cliente").map((m) => m.id));
     const membros = new Set(mencoes.filter((m) => m.tipo === "mube").map((m) => m.id));
@@ -440,7 +440,7 @@ export function criarRotasMube(config) {
             if (mensagem?.id)
                 await copia.guardarMensagens([mensagem]);
         }
-        await avisarSoftware(conversa.id, [...antes, ...conversa.participantes.map((p) => p.id)]);
+        await avisarSoftware(conversa.id, [...antes, ...(conversa.participantes ?? []).map((p) => p.id)]);
     }
     /** As rotas `conversas/*` e `equipa-mube`, sempre com a pessoa da sessão (D7). */
     async function rotaDeConversas(request, metodo, partes, quem) {
@@ -480,7 +480,7 @@ export function criarRotasMube(config) {
             const { titulo, clientes, mube } = await doPedido();
             const r = await naPlataforma("POST", "/conversas", { utilizador, titulo, clientes, mube });
             await naCopia(() => copia.guardarConversas([r.conversa]));
-            await avisarSoftware(r.conversa.id, r.conversa.participantes.map((p) => p.id));
+            await avisarSoftware(r.conversa.id, (r.conversa.participantes ?? []).map((p) => p.id));
             return json(r, 201);
         }
         if (partes[0] === "equipa-mube" && partes.length === 1 && metodo === "GET") {

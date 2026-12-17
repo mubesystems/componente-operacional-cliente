@@ -661,6 +661,9 @@
 .mube\:min-h-28 {
   min-height: calc(var(--mube-spacing) * 28);
 }
+.mube\:min-h-60 {
+  min-height: calc(var(--mube-spacing) * 60);
+}
 .mube\:min-h-\[76px\] {
   min-height: 76px;
 }
@@ -1581,6 +1584,9 @@
 }
 .mube\:p-4 {
   padding: calc(var(--mube-spacing) * 4);
+}
+.mube\:p-6 {
+  padding: calc(var(--mube-spacing) * 6);
 }
 .mube\:px-0\.5 {
   padding-inline: calc(var(--mube-spacing) * 0.5);
