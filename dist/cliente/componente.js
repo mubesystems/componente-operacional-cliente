@@ -250,7 +250,8 @@ function Superficie({ motor, sessao, rotulo, modo, aoFechar, sugestoes = false, 
         ...(sessao.liberado && sessao.credenciais
             ? [{ valor: "credenciais", rotulo: "Credenciais", icone: "Key", n: avisos.filter((a) => !a.lida && a.tipo === "credencial").length }]
             : []),
-        ...(veTickets(sessao) ? [{ valor: "notificacoes", rotulo: "Notificações", icone: "Bell", n: porLer }] : []),
+        // v0.20.0: o software pode tirar as notificações a uma pessoa (`notificacoes: false` no utilizador).
+        ...(veTickets(sessao) && sessao.notificacoes !== false ? [{ valor: "notificacoes", rotulo: "Notificações", icone: "Bell", n: porLer }] : []),
         ...(sessao.gestor ? [{ valor: "acessos", rotulo: "Acessos", icone: "Users" }] : []),
     ];
     const principais = separadores.filter((s) => s.valor !== "acessos");

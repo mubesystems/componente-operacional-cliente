@@ -870,6 +870,8 @@ export function criarRotasMube(config) {
             const drive = liberado && (quem?.drive ?? escolha?.drive ?? true);
             // As credenciais (S63) também se escolhem por pessoa; por omissão, não.
             const credenciais = liberado && (quem?.credenciais ?? escolha?.credenciais ?? false);
+            // v0.20.0: o separador das notificações, por omissão sim; o software pode tirá-lo por pessoa.
+            const notificacoes = Boolean(quem) && quem?.notificacoes !== false;
             const gestor = Boolean(quem?.gestor);
             // v0.7.0: com `relatosAbertos`, qualquer pessoa com sessão reporta.
             const podeRelatar = liberado || (relatosAbertos && Boolean(quem));
@@ -888,6 +890,7 @@ export function criarRotasMube(config) {
                     liberado,
                     drive,
                     credenciais,
+                    notificacoes,
                     gestor,
                     tour,
                     conversas: Boolean(config.conversas),
@@ -1097,6 +1100,9 @@ export function criarRotasMube(config) {
             // Notificações: só na cópia. Os pedidos de credenciais só a quem as vê;
             // os avisos de um ticket só a quem tem a ver com ele (e ao gestor).
             if (metodo === "GET" && caminho === "notificacoes") {
+                // v0.20.0: sem o separador, nada (e o número dos por ler fica a zero).
+                if (!notificacoes)
+                    return json({ notificacoes: [] });
                 const [tickets, todos] = await Promise.all([armazem.tickets(), armazem.notificacoes(quem.id, 400)]);
                 const paraEle = filtroDosAvisos(tickets, quem.id, gestor);
                 const avisos = todos.filter((n) => (credenciais || n.tipo !== "credencial") && paraEle(n)).slice(0, 100);

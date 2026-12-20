@@ -203,6 +203,13 @@ export interface Utilizador {
     /** Vê as sugestões (v0.8.0). Sem este campo, vale a escolha feita em "Acessos" (por omissão, não). */
     sugestoes?: boolean;
     /**
+     * v0.20.0: vê o separador "Notificações" (e o número dos avisos por ler). Sem
+     * este campo, sim (como até à 0.19). `false`: o separador não aparece e
+     * `GET notificacoes` devolve a lista vazia — para o software que já avisa a
+     * pessoa dos seus tickets por outro lado (ex.: o `aoMudarTicket`).
+     */
+    notificacoes?: boolean;
+    /**
      * v0.12.0, com `proprios`: vê os tickets e as sugestões de toda a equipa, e não
      * só os seus. Sem este campo, vale a escolha feita em "Acessos" («Ver todos»); o gestor vê sempre.
      */
@@ -220,7 +227,7 @@ export interface Utilizador {
     reunioes?: boolean;
 }
 /** Alguém da equipa do software do cliente, para o gestor escolher quem tem acesso. */
-export type PessoaDaEquipa = Omit<Utilizador, "liberado" | "drive" | "credenciais" | "sugestoes" | "gestor" | "grupos" | "entregas" | "reunioes">;
+export type PessoaDaEquipa = Omit<Utilizador, "liberado" | "drive" | "credenciais" | "notificacoes" | "sugestoes" | "gestor" | "grupos" | "entregas" | "reunioes">;
 /** Quem tem acesso ao suporte e se vê a Drive e as credenciais (só valem com o suporte). */
 export interface Liberado {
     id: string;
@@ -237,6 +244,8 @@ export interface Sessao {
     drive: boolean;
     /** Vê e envia as credenciais (S63): sem isto, o separador não aparece. */
     credenciais: boolean;
+    /** v0.20.0: vê o separador "Notificações". Sem o campo (servidor antigo), sim. */
+    notificacoes?: boolean;
     gestor: boolean;
     /** O tour guiado (S65): feito, dispensado ou ainda não (o banner aparece). Fica no banco do próprio software. */
     tour?: EstadoDoTour | null;

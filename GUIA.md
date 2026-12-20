@@ -116,6 +116,7 @@ export const { GET, POST, PUT, PATCH, DELETE } = criarRotasMube({
 | `nome`, `email`, `fotoUrl` | não | aparecem para a Mube e nos cartões |
 | `gestor` | não | vê o separador **Acessos** |
 | `liberado`, `drive`, `credenciais` | não | se o projeto já decide quem tem acesso por outra regra, sobrepõem-se a Acessos (ver §7) |
+| `notificacoes` | não | desde a 0.20: `false` tira o separador **Notificações** a essa pessoa (e o número dos avisos por ler); sem o campo, vê-o. Para quem já é avisado dos seus tickets pelo software (`aoMudarTicket`) |
 
 ### 3.5 O componente: uma página, um item no menu e o aviso
 
