@@ -1,11 +1,20 @@
-import { Lexer } from "marked";
+import { Lexer, Tokenizer } from "marked";
+/**
+ * Riscado só com dois tis: um til solto («n~ao») é texto. Cópia de
+ * `packages/operacional-nucleo/src/markdown-til.ts`.
+ */
+class TokenizerSemTilSolto extends Tokenizer {
+    del(src, mascarado, anterior) {
+        return src.startsWith("~~") ? super.del(src, mascarado, anterior) : undefined;
+    }
+}
 /**
  * O Markdown dos comentários (S74.11): o lexer do `marked` com GFM e uma quebra
  * simples como quebra (S74.2), como no Operacional. Partilhado pela interface
  * (desenhar) e pela parte servidor (o excerto da notificação, S74.13).
  */
 export function tokensDoMarkdown(md) {
-    return new Lexer({ gfm: true, breaks: true }).lex(md);
+    return new Lexer({ gfm: true, breaks: true, tokenizer: new TokenizerSemTilSolto() }).lex(md);
 }
 export const dominioDe = (url) => {
     try {
