@@ -110,7 +110,7 @@ function CaixaDaJanela({ titulo, descricao, aoFechar, rodape, largura = "mube:md
             antes?.focus?.();
         };
     }, [aoFechar]);
-    return (_jsx(Fundo, { aoFechar: aoFechar, className: "mube:z-[2147483002]", children: _jsxs("div", { ref: caixa, role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-t`, className: `mube:flex mube:max-h-full mube:w-full mube:flex-col mube:overflow-hidden mube:rounded-t-[20px] mube:bg-card mube:shadow-soft-6 mube:animar-entrar mube:md:rounded-[20px] ${largura}`, children: [_jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1 mube:px-5 mube:pt-5", children: [_jsx("h2", { id: `${id}-t`, className: "mube:text-h4 mube:text-foreground", children: titulo }), descricao && _jsx("p", { className: "mube:text-body-sm mube:text-muted-foreground", children: descricao })] }), _jsx("div", { className: `mube:flex mube:min-h-0 mube:flex-1 mube:flex-col mube:gap-3 mube:overflow-y-auto mube:overscroll-contain mube:px-5 mube:pt-4 ${rodape ? "mube:pb-4" : "mube:pb-[calc(var(--mube-fundo)+1rem)]"}`, children: children }), rodape && _jsx("div", { className: "mube:flex mube:flex-col-reverse mube:gap-2 mube:shrink-0 mube:px-5 mube:pb-[calc(var(--mube-fundo)+1.25rem)] mube:md:flex-row mube:md:justify-end", children: rodape })] }) }));
+    return (_jsx(Fundo, { aoFechar: aoFechar, className: "mube:z-[2147483002]", children: _jsxs("div", { ref: caixa, role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-t`, className: `mube:flex mube:max-h-full mube:w-full mube:flex-col mube:overflow-hidden mube:rounded-t-[20px] mube:bg-card mube:shadow-soft-6 mube:animar-entrar mube:md:rounded-[20px] ${largura}`, children: [_jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1 mube:px-5 mube:pt-5", children: [_jsx("h2", { id: `${id}-t`, className: "mube:text-h4 mube:text-foreground", children: titulo }), descricao && _jsx("p", { className: "mube:text-body-sm mube:text-muted-foreground", children: descricao })] }), _jsx("div", { className: `mube:flex mube:min-h-0 mube:flex-1 mube:flex-col mube:gap-3 mube:overflow-y-auto mube:overscroll-contain mube:px-5 mube:pt-4 ${rodape ? "mube:pb-2" : "mube:pb-[calc(var(--mube-fundo)+1rem)]"}`, children: children }), rodape && _jsx("div", { className: "mube:flex mube:flex-col-reverse mube:gap-2 mube:shrink-0 mube:px-5 mube:pt-3 mube:pb-[calc(var(--mube-fundo)+1.25rem)] mube:md:flex-row mube:md:justify-end", children: rodape })] }) }));
 }
 // ─── Vazio, erro e a carregar (Figma: Feedback) ──────────────────────────────
 export function Vazio({ icone, titulo, texto, acao }) {
@@ -197,8 +197,8 @@ export function Flutuante({ gatilho, children, alinhar = "fim", className = "", 
             top = r.top - p.height - 4;
         top = Math.max(8, Math.min(top, window.innerHeight - p.height - 8));
         el.style.left = `${left}px`;
-        // Um painel alto encostava ao cimo do ecrã, por baixo da ilha.
-        el.style.top = `max(calc(env(safe-area-inset-top, 0px) + 8px), ${top}px)`;
+        // Nunca por baixo da ilha nem da barra de início.
+        el.style.top = `max(calc(env(safe-area-inset-top, 0px) + 8px), min(${top}px, calc(100% - env(safe-area-inset-bottom, 0px) - ${p.height + 8}px)))`;
         el.style.visibility = "visible";
     });
     // O `autoFocus` corre com o painel ainda escondido (por posicionar), e aí não pega.

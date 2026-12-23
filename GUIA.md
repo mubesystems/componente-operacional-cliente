@@ -579,6 +579,16 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.20.2 para a 0.20.3
+
+- **Sem SQL novo** nem mudanças no software: basta trocar a tag e fazer deploy.
+- **Só acertos de aspeto**, no telemóvel, no iPad e no computador:
+  - um endereço ou um nome comprido parte a linha em vez de sair do cartão;
+  - os separadores de baixo já não se sobrepõem num telemóvel estreito;
+  - nos Acessos, no telemóvel, o nome tem a linha toda e os interruptores ficam por baixo;
+  - no chat, o nome dos ficheiros lê-se nas mensagens próprias, a lista já não desliza para o lado e a barra de escrever respeita a barra de início do iPad;
+  - o primeiro passo do tour já não sai pelo cimo do ecrã.
+
 ### Da 0.20.1 para a 0.20.2
 
 - **Sem SQL novo** nem mudanças no software: basta trocar a tag e fazer deploy.

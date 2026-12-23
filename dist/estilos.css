@@ -80,6 +80,7 @@
   color: var(--foreground);
   text-align: left;
   letter-spacing: normal;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -89,6 +90,15 @@
   background: transparent;
   letter-spacing: inherit;
   text-transform: none;
+}
+.mube-c :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.mube-c :where(textarea[rows="1"])::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .mube-c :where(button) {
   cursor: pointer;
@@ -598,11 +608,11 @@
 .mube\:h-\[76px\] {
   height: 76px;
 }
-.mube\:h-\[142px\] {
-  height: 142px;
-}
 .mube\:h-\[150px\] {
   height: 150px;
+}
+.mube\:h-\[160px\] {
+  height: 160px;
 }
 .mube\:h-\[min\(70dvh\,640px\)\] {
   height: min(70dvh, 640px);
@@ -691,9 +701,6 @@
 .mube\:w-10 {
   width: calc(var(--mube-spacing) * 10);
 }
-.mube\:w-14 {
-  width: calc(var(--mube-spacing) * 14);
-}
 .mube\:w-16 {
   width: calc(var(--mube-spacing) * 16);
 }
@@ -733,9 +740,6 @@
 .mube\:w-\[3px\] {
   width: 3px;
 }
-.mube\:w-\[4\.5rem\] {
-  width: 4.5rem;
-}
 .mube\:w-\[30px\] {
   width: 30px;
 }
@@ -757,14 +761,14 @@
 .mube\:max-w-60 {
   max-width: calc(var(--mube-spacing) * 60);
 }
+.mube\:max-w-\[68\%\] {
+  max-width: 68%;
+}
 .mube\:max-w-\[78\%\] {
   max-width: 78%;
 }
 .mube\:max-w-\[85\%\] {
   max-width: 85%;
-}
-.mube\:max-w-\[88\%\] {
-  max-width: 88%;
 }
 .mube\:max-w-\[456px\] {
   max-width: 456px;
@@ -822,6 +826,15 @@
 }
 .mube\:shrink-0 {
   flex-shrink: 0;
+}
+.mube\:grow {
+  flex-grow: 1;
+}
+.mube\:basis-\[28\%\] {
+  flex-basis: 28%;
+}
+.mube\:basis-\[calc\(100\%-3rem\)\] {
+  flex-basis: calc(100% - 3rem);
 }
 .mube\:origin-left {
   transform-origin: 0;
@@ -978,8 +991,14 @@
 .mube\:gap-\[3px\] {
   gap: 3px;
 }
+.mube\:gap-x-1 {
+  column-gap: calc(var(--mube-spacing) * 1);
+}
 .mube\:gap-x-3 {
   column-gap: calc(var(--mube-spacing) * 3);
+}
+.mube\:gap-y-2 {
+  row-gap: calc(var(--mube-spacing) * 2);
 }
 .mube\:divide-y {
   :where(& > :not(:last-child)) {
@@ -1886,6 +1905,10 @@
 .mube\:text-\[18px\] {
   font-size: 18px;
 }
+.mube\:leading-4 {
+  --tw-leading: calc(var(--mube-spacing) * 4);
+  line-height: calc(var(--mube-spacing) * 4);
+}
 .mube\:leading-none {
   --tw-leading: 1;
   line-height: 1;
@@ -1934,6 +1957,9 @@
 }
 .mube\:whitespace-nowrap {
   white-space: nowrap;
+}
+.mube\:whitespace-pre {
+  white-space: pre;
 }
 .mube\:whitespace-pre-wrap {
   white-space: pre-wrap;
@@ -2662,14 +2688,19 @@
     }
   }
 }
-.mube\:max-md\:hidden {
-  @media (width < 48rem) {
+.mube\:max-\[359px\]\:hidden {
+  @media (width < 359px) {
     display: none;
   }
 }
-.mube\:max-md\:max-w-\[70\%\] {
+.mube\:max-lg\:max-w-\[68\%\] {
+  @media (width < 64rem) {
+    max-width: 68%;
+  }
+}
+.mube\:max-md\:hidden {
   @media (width < 48rem) {
-    max-width: 70%;
+    display: none;
   }
 }
 .mube\:max-md\:min-w-\[84\%\] {
@@ -2707,9 +2738,34 @@
     opacity: 70%;
   }
 }
-.mube\:sm\:max-w-\[440px\] {
+.mube\:max-sm\:hidden {
+  @media (width < 40rem) {
+    display: none;
+  }
+}
+.mube\:max-sm\:pl-2 {
+  @media (width < 40rem) {
+    padding-left: calc(var(--mube-spacing) * 2);
+  }
+}
+.mube\:sm\:w-14 {
   @media (width >= 40rem) {
-    max-width: 440px;
+    width: calc(var(--mube-spacing) * 14);
+  }
+}
+.mube\:sm\:w-\[4\.5rem\] {
+  @media (width >= 40rem) {
+    width: 4.5rem;
+  }
+}
+.mube\:sm\:flex-1 {
+  @media (width >= 40rem) {
+    flex: 1;
+  }
+}
+.mube\:sm\:flex-none {
+  @media (width >= 40rem) {
+    flex: none;
   }
 }
 .mube\:sm\:grid-cols-2 {
@@ -2732,6 +2788,11 @@
     flex-direction: row;
   }
 }
+.mube\:sm\:flex-nowrap {
+  @media (width >= 40rem) {
+    flex-wrap: nowrap;
+  }
+}
 .mube\:sm\:items-center {
   @media (width >= 40rem) {
     align-items: center;
@@ -2740,6 +2801,11 @@
 .mube\:sm\:items-end {
   @media (width >= 40rem) {
     align-items: flex-end;
+  }
+}
+.mube\:sm\:gap-3 {
+  @media (width >= 40rem) {
+    gap: calc(var(--mube-spacing) * 3);
   }
 }
 .mube\:md\:inset-x-auto {
@@ -2938,9 +3004,14 @@
     padding-inline: calc(var(--mube-spacing) * 20);
   }
 }
-.mube\:md\:pb-3 {
+.mube\:md\:pb-\[max\(0\.75rem\,env\(safe-area-inset-bottom\)\)\] {
   @media (width >= 48rem) {
-    padding-bottom: calc(var(--mube-spacing) * 3);
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+.mube\:lg\:max-w-\[min\(440px\,76\%\)\] {
+  @media (width >= 64rem) {
+    max-width: min(440px, 76%);
   }
 }
 .mube-c {

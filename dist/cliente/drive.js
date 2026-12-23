@@ -295,7 +295,7 @@ function Cartao({ no, meta, selecionado, aArrastar, alvo, aoClicar, arrasto, aoA
         aoMover && { rotulo: "Mover", icone: "Move", fazer: aoMover },
         aoEliminar && { rotulo: "Eliminar", icone: "Trash", fazer: aoEliminar, perigo: true },
     ].filter(Boolean);
-    return (_jsxs("div", { ref: caixa, className: "mube:group mube:relative", children: [_jsxs("button", { type: "button", "data-chave": chave(no), "aria-pressed": selecionado, onClick: aoClicar, onDoubleClick: aoAbrir, ...arrasto, className: `mube:flex mube:h-[142px] mube:w-full mube:flex-col mube:items-center mube:gap-2 mube:rounded-xl mube:border mube:px-2 mube:pt-8 mube:pb-3 mube:text-center mube:transition-[box-shadow,background-color,opacity] mube:duration-200 mube:select-none mube:hover:shadow-soft-3 mube:focus-visible:shadow-focus ${alvo
+    return (_jsxs("div", { ref: caixa, className: "mube:group mube:relative", children: [_jsxs("button", { type: "button", "data-chave": chave(no), "aria-pressed": selecionado, onClick: aoClicar, onDoubleClick: aoAbrir, ...arrasto, className: `mube:flex mube:h-[160px] mube:w-full mube:flex-col mube:items-center mube:gap-2 mube:rounded-xl mube:border mube:px-2 mube:pt-8 mube:pb-3 mube:text-center mube:transition-[box-shadow,background-color,opacity] mube:duration-200 mube:select-none mube:hover:shadow-soft-3 mube:focus-visible:shadow-focus ${alvo
                     ? "mube:border-primary mube:bg-primary/10 mube:ring-2 mube:ring-primary"
                     : selecionado
                         ? "mube:border-primary mube:bg-primary/[0.06] mube:ring-[1.5px] mube:ring-primary"

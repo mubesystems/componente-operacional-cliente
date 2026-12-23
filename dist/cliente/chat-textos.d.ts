@@ -1,6 +1,8 @@
 /** Os textos do ecrã das conversas (PT-PT; v0.14.0, vindos do ERP da Infinity). */
 export declare const TEXTOS: {
-    readonly placeholder: "Mensagem para a Mube…";
+    /** Curto: num telemóvel sobram ~100px entre os botões e o texto comprido ficava cortado. */
+    readonly placeholder: "Mensagem…";
+    readonly compose_label: "Mensagem para a Mube";
     readonly mention_list: "Mencionar alguém";
     readonly edit_placeholder: "Edita a mensagem…";
     readonly editing: "A editar mensagem";

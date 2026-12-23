@@ -151,6 +151,9 @@ export function Tour({ secoes, aoSair, aoConcluir }) {
         posicao = { left: (janela.largura - largura) / 2, top: Math.max(12, janela.altura / 2 - 210) };
     else if (alvo.left + alvo.width + 16 + largura < janela.largura)
         posicao = { left: alvo.left + alvo.width + 16, top: Math.min(Math.max(12, alvo.top - 24), janela.altura - 440) };
+    // Um alvo em cima (o título): o cartão vai para baixo dele; por cima saía do ecrã.
+    else if (alvo.top < janela.altura / 2)
+        posicao = { left: 12, top: alvo.top + alvo.height + folga + 8, width: janela.largura - 24 };
     else
         posicao = { left: 12, bottom: janela.altura - alvo.top + folga + 8, width: janela.largura - 24 };
     const dados = passo === "fim" ? null : PASSOS[passo];
