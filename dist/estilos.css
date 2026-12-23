@@ -225,8 +225,8 @@
 .mube\:bottom-4 {
   bottom: calc(var(--mube-spacing) * 4);
 }
-.mube\:bottom-5 {
-  bottom: calc(var(--mube-spacing) * 5);
+.mube\:bottom-\[calc\(1\.25rem\+env\(safe-area-inset-bottom\)\)\] {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
 }
 .mube\:bottom-\[calc\(4\.25rem\+env\(safe-area-inset-bottom\)\)\] {
   bottom: calc(4.25rem + env(safe-area-inset-bottom));
@@ -589,6 +589,9 @@
 .mube\:h-\[22px\] {
   height: 22px;
 }
+.mube\:h-\[43rem\] {
+  height: 43rem;
+}
 .mube\:h-\[72px\] {
   height: 72px;
 }
@@ -600,9 +603,6 @@
 }
 .mube\:h-\[150px\] {
   height: 150px;
-}
-.mube\:h-\[min\(43rem\,94dvh\)\] {
-  height: min(43rem, 94dvh);
 }
 .mube\:h-\[min\(70dvh\,640px\)\] {
   height: min(70dvh, 640px);
@@ -633,9 +633,6 @@
 }
 .mube\:max-h-\[45dvh\] {
   max-height: 45dvh;
-}
-.mube\:max-h-\[92dvh\] {
-  max-height: 92dvh;
 }
 .mube\:max-h-\[min\(480px\,80dvh\)\] {
   max-height: min(480px, 80dvh);
@@ -852,11 +849,14 @@
 .mube\:scale-\[0\.8\] {
   scale: 0.8;
 }
+.mube\:animar-folha {
+  animation: mube-de-baixo 220ms ease-out both;
+  @media (width >= 48rem) {
+    animation-name: mube-de-lado;
+  }
+}
 .mube\:animar-aparecer {
   animation: mube-aparecer 200ms ease-out backwards;
-}
-.mube\:animar-de-lado {
-  animation: mube-de-lado 220ms ease-out both;
 }
 .mube\:animar-entrar {
   animation: mube-entrar 200ms ease-out both;
@@ -1017,6 +1017,9 @@
 }
 .mube\:overflow-y-auto {
   overflow-y: auto;
+}
+.mube\:overscroll-contain {
+  overscroll-behavior: contain;
 }
 .mube\:rounded {
   border-radius: 0.25rem;
@@ -1639,9 +1642,6 @@
 .mube\:py-3 {
   padding-block: calc(var(--mube-spacing) * 3);
 }
-.mube\:py-3\.5 {
-  padding-block: calc(var(--mube-spacing) * 3.5);
-}
 .mube\:py-4 {
   padding-block: calc(var(--mube-spacing) * 4);
 }
@@ -1662,6 +1662,19 @@
 }
 .mube\:py-px {
   padding-block: 1px;
+}
+.mube\:fundo-seguro {
+  --mube-fundo: env(safe-area-inset-bottom, 0px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--mube-desvio, 0px) + 0.5rem);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: var(--mube-teclado, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  @media (width >= 48rem) {
+    --mube-fundo: 0px;
+    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(max(0.5rem, env(safe-area-inset-bottom, 0px)) + var(--mube-teclado, 0px));
+    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+  }
 }
 .mube\:pt-0\.5 {
   padding-top: calc(var(--mube-spacing) * 0.5);
@@ -1687,6 +1700,9 @@
 .mube\:pt-8 {
   padding-top: calc(var(--mube-spacing) * 8);
 }
+.mube\:pt-\[env\(safe-area-inset-top\)\] {
+  padding-top: env(safe-area-inset-top);
+}
 .mube\:pr-1 {
   padding-right: calc(var(--mube-spacing) * 1);
 }
@@ -1704,6 +1720,9 @@
 }
 .mube\:pr-11 {
   padding-right: calc(var(--mube-spacing) * 11);
+}
+.mube\:pr-\[env\(safe-area-inset-right\)\] {
+  padding-right: env(safe-area-inset-right);
 }
 .mube\:pb-1 {
   padding-bottom: calc(var(--mube-spacing) * 1);
@@ -1732,11 +1751,20 @@
 .mube\:pb-24 {
   padding-bottom: calc(var(--mube-spacing) * 24);
 }
-.mube\:pb-\[calc\(env\(safe-area-inset-bottom\)\+0\.875rem\)\] {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 0.875rem);
-}
 .mube\:pb-\[calc\(env\(safe-area-inset-bottom\)\+12px\)\] {
   padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+.mube\:pb-\[calc\(var\(--mube-fundo\)\+0\.875rem\)\] {
+  padding-bottom: calc(var(--mube-fundo) + 0.875rem);
+}
+.mube\:pb-\[calc\(var\(--mube-fundo\)\+1\.25rem\)\] {
+  padding-bottom: calc(var(--mube-fundo) + 1.25rem);
+}
+.mube\:pb-\[calc\(var\(--mube-fundo\)\+1rem\)\] {
+  padding-bottom: calc(var(--mube-fundo) + 1rem);
+}
+.mube\:pb-\[calc\(var\(--mube-fundo\,0px\)\+0\.75rem\)\] {
+  padding-bottom: calc(var(--mube-fundo,0px) + 0.75rem);
 }
 .mube\:pb-\[env\(safe-area-inset-bottom\)\] {
   padding-bottom: env(safe-area-inset-bottom);
@@ -1764,6 +1792,9 @@
 }
 .mube\:pl-10 {
   padding-left: calc(var(--mube-spacing) * 10);
+}
+.mube\:pl-\[env\(safe-area-inset-left\)\] {
+  padding-left: env(safe-area-inset-left);
 }
 .mube\:text-center {
   text-align: center;
@@ -2761,6 +2792,11 @@
     display: none;
   }
 }
+.mube\:md\:inline {
+  @media (width >= 48rem) {
+    display: inline;
+  }
+}
 .mube\:md\:w-80 {
   @media (width >= 48rem) {
     width: calc(var(--mube-spacing) * 80);
@@ -2880,11 +2916,6 @@
 .mube\:md\:border-border {
   @media (width >= 48rem) {
     border-color: var(--border);
-  }
-}
-.mube\:md\:p-2 {
-  @media (width >= 48rem) {
-    padding: calc(var(--mube-spacing) * 2);
   }
 }
 .mube\:md\:px-0 {
@@ -3625,9 +3656,20 @@
     opacity: 0;
   }
 }
+@keyframes mube-de-baixo {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
 @keyframes mube-pulso {
   50% {
     opacity: 0.45;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .mube-c :is(input, textarea, select) {
+    font-size: 16px;
   }
 }
 @property --tw-translate-x {

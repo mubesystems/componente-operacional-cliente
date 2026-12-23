@@ -579,6 +579,12 @@ await sincronizarLiberados([{ id: "…", nome: "Marina Costa", email: "marina@cl
 3. Se a versão trouxer SQL novo (a Mube diz), **voltar a correr** o `componente-mube.sql` (§3.3). Correr sempre também não faz mal.
 4. Deploy.
 
+### Da 0.20.1 para a 0.20.2
+
+- **Sem SQL novo** nem mudanças no software: basta trocar a tag e fazer deploy.
+- **No telemóvel**, o detalhe do ticket, da sugestão e da credencial abre numa folha de baixo que respeita a ilha, a barra de início e o teclado; o ticket e a conversa passam a separadores em cima.
+- Para o navegador dar essas margens, o `viewport` do software precisa de `viewportFit: "cover"` (já é preciso para a app instalada ocupar o ecrã todo).
+
 ### Da 0.17.0 para a 0.18.0
 
 - **Sem SQL novo.** Pede o Operacional com a mesma versão (a mensagem aceita e devolve `mencoes`; a tabela `mensagem_mencoes_cliente`).

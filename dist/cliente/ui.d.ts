@@ -41,6 +41,20 @@ export declare function SeloDePrioridade({ valor, rotulo }: {
     valor: string;
     rotulo: string;
 }): import("react/jsx-runtime").JSX.Element;
+/**
+ * O sombreado de uma folha ou janela, com as margens do ecrã do telemóvel (a
+ * ilha, a barra de início, o teclado). No telemóvel o conteúdo encosta ao fundo;
+ * no computador fica ao centro ou à direita. O último bloco lá dentro desconta
+ * a barra de início com `var(--mube-fundo)`.
+ */
+export declare function Fundo({ lado, className, aoFechar, children }: {
+    lado?: "centro" | "direita";
+    className?: string;
+    aoFechar: () => void;
+    children: ReactNode;
+}): import("react/jsx-runtime").JSX.Element;
+/** A folha de um detalhe (ticket, sugestão, credencial): de baixo no telemóvel, à direita no computador. */
+export declare const FOLHA = "mube:flex mube:h-full mube:w-full mube:flex-col mube:overflow-hidden mube:rounded-t-[20px] mube:bg-card mube:shadow-soft-6 mube:animar-folha mube:md:w-[480px] mube:md:rounded-[20px]";
 type PropsDaJanela = Parameters<typeof CaixaDaJanela>[0];
 /** Por portal no fim da página: nenhum header ou contexto de empilhamento do software a tapa. */
 export declare function Janela(props: PropsDaJanela): import("react/jsx-runtime").JSX.Element;

@@ -50,6 +50,43 @@ const PRIORIDADE = {
 export function SeloDePrioridade({ valor, rotulo }) {
     return _jsx("span", { className: `mube:inline-flex mube:h-5 mube:items-center mube:rounded-full mube:px-2 mube:text-label-sm ${PRIORIDADE[valor] ?? PRIORIDADE.baixa}`, children: rotulo });
 }
+// ─── Fundo das folhas e janelas ──────────────────────────────────────────────
+/** O teclado do telemóvel tapa o que é `fixed` sem mudar a altura da janela: mede-se o que ficou à vista. */
+function useTeclado() {
+    const [medida, setMedida] = useState(null);
+    useEffect(() => {
+        const v = window.visualViewport;
+        if (!v)
+            return;
+        const medir = () => {
+            const teclado = Math.round(window.innerHeight - v.height - v.offsetTop);
+            // Com a página ampliada à mão, a diferença não é do teclado; menos de 100px são as barras do navegador.
+            const aberto = v.scale < 1.05 && window.innerHeight - v.height > 100;
+            const novo = aberto ? { desvio: Math.max(0, Math.round(v.offsetTop)), teclado: Math.max(0, teclado) } : null;
+            setMedida((m) => (m?.desvio === novo?.desvio && m?.teclado === novo?.teclado ? m : novo));
+        };
+        medir();
+        v.addEventListener("resize", medir);
+        v.addEventListener("scroll", medir);
+        return () => {
+            v.removeEventListener("resize", medir);
+            v.removeEventListener("scroll", medir);
+        };
+    }, []);
+    return medida ? { "--mube-desvio": `${medida.desvio}px`, "--mube-teclado": `${medida.teclado}px`, "--mube-fundo": "0px" } : undefined;
+}
+/**
+ * O sombreado de uma folha ou janela, com as margens do ecrã do telemóvel (a
+ * ilha, a barra de início, o teclado). No telemóvel o conteúdo encosta ao fundo;
+ * no computador fica ao centro ou à direita. O último bloco lá dentro desconta
+ * a barra de início com `var(--mube-fundo)`.
+ */
+export function Fundo({ lado = "centro", className = "", aoFechar, children }) {
+    const teclado = useTeclado();
+    return (_jsx("div", { style: teclado, className: `mube:fixed mube:inset-0 mube:flex mube:items-end mube:fundo-seguro ${lado === "direita" ? "mube:justify-end mube:bg-black/30" : "mube:justify-center mube:bg-black/40 mube:md:items-center"} ${className}`, onMouseDown: (e) => e.target === e.currentTarget && aoFechar(), children: children }));
+}
+/** A folha de um detalhe (ticket, sugestão, credencial): de baixo no telemóvel, à direita no computador. */
+export const FOLHA = "mube:flex mube:h-full mube:w-full mube:flex-col mube:overflow-hidden mube:rounded-t-[20px] mube:bg-card mube:shadow-soft-6 mube:animar-folha mube:md:w-[480px] mube:md:rounded-[20px]";
 /** Por portal no fim da página: nenhum header ou contexto de empilhamento do software a tapa. */
 export function Janela(props) {
     return (_jsx(Camada, { children: _jsx(CaixaDaJanela, { ...props }) }));
@@ -73,7 +110,7 @@ function CaixaDaJanela({ titulo, descricao, aoFechar, rodape, largura = "mube:md
             antes?.focus?.();
         };
     }, [aoFechar]);
-    return (_jsx("div", { className: "mube:fixed mube:inset-0 mube:z-[2147483002] mube:flex mube:items-end mube:justify-center mube:bg-black/40 mube:md:items-center", onMouseDown: (e) => e.target === e.currentTarget && aoFechar(), children: _jsxs("div", { ref: caixa, role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-t`, className: `mube:flex mube:max-h-[92dvh] mube:w-full mube:flex-col mube:overflow-hidden mube:rounded-t-[20px] mube:bg-card mube:shadow-soft-6 mube:animar-entrar mube:md:rounded-[20px] ${largura}`, children: [_jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1 mube:px-5 mube:pt-5", children: [_jsx("h2", { id: `${id}-t`, className: "mube:text-h4 mube:text-foreground", children: titulo }), descricao && _jsx("p", { className: "mube:text-body-sm mube:text-muted-foreground", children: descricao })] }), _jsx("div", { className: "mube:flex mube:min-h-0 mube:flex-1 mube:flex-col mube:gap-3 mube:overflow-y-auto mube:px-5 mube:py-4", children: children }), rodape && _jsx("div", { className: "mube:flex mube:flex-col-reverse mube:gap-2 mube:px-5 mube:pb-5 mube:md:flex-row mube:md:justify-end", children: rodape })] }) }));
+    return (_jsx(Fundo, { aoFechar: aoFechar, className: "mube:z-[2147483002]", children: _jsxs("div", { ref: caixa, role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-t`, className: `mube:flex mube:max-h-full mube:w-full mube:flex-col mube:overflow-hidden mube:rounded-t-[20px] mube:bg-card mube:shadow-soft-6 mube:animar-entrar mube:md:rounded-[20px] ${largura}`, children: [_jsxs("div", { className: "mube:flex mube:flex-col mube:gap-1 mube:px-5 mube:pt-5", children: [_jsx("h2", { id: `${id}-t`, className: "mube:text-h4 mube:text-foreground", children: titulo }), descricao && _jsx("p", { className: "mube:text-body-sm mube:text-muted-foreground", children: descricao })] }), _jsx("div", { className: `mube:flex mube:min-h-0 mube:flex-1 mube:flex-col mube:gap-3 mube:overflow-y-auto mube:overscroll-contain mube:px-5 mube:pt-4 ${rodape ? "mube:pb-4" : "mube:pb-[calc(var(--mube-fundo)+1rem)]"}`, children: children }), rodape && _jsx("div", { className: "mube:flex mube:flex-col-reverse mube:gap-2 mube:shrink-0 mube:px-5 mube:pb-[calc(var(--mube-fundo)+1.25rem)] mube:md:flex-row mube:md:justify-end", children: rodape })] }) }));
 }
 // ─── Vazio, erro e a carregar (Figma: Feedback) ──────────────────────────────
 export function Vazio({ icone, titulo, texto, acao }) {
@@ -160,7 +197,8 @@ export function Flutuante({ gatilho, children, alinhar = "fim", className = "", 
             top = r.top - p.height - 4;
         top = Math.max(8, Math.min(top, window.innerHeight - p.height - 8));
         el.style.left = `${left}px`;
-        el.style.top = `${top}px`;
+        // Um painel alto encostava ao cimo do ecrã, por baixo da ilha.
+        el.style.top = `max(calc(env(safe-area-inset-top, 0px) + 8px), ${top}px)`;
         el.style.visibility = "visible";
     });
     // O `autoFocus` corre com o painel ainda escondido (por posicionar), e aí não pega.
